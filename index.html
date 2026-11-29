@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a0807">
+<meta name="theme-color" content="#0b0c0e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -20,11 +20,11 @@
    PICTURE: live ticket with split logs + illustrated, timed step cards
    COLOUR and TYPE: charred oxblood band, ember orange, smoke blue, pink butcher paper; Alfa Slab One + Work Sans
    LAYOUT: same shell as Pizzeria da Antoun: four tabs, sticky ticket, one-screen Cook Day */
-:root{color-scheme:dark;--hdr:light-dark(#3b1a12,#0a0807);
---bg:light-dark(#fbfaf8,#0f0c0a);--ink:light-dark(#231a15,#f3ebe2);--mute:light-dark(#6d625a,#b4a79b);
+:root{color-scheme:dark;--hdr:light-dark(#3b1a12,#0b0c0e);
+--bg:light-dark(#fbfaf8,#0e0f11);--ink:light-dark(#231a15,#eef0f2);--mute:light-dark(#6d625a,#a6acb3);
 --tom:light-dark(#c4470f,#f0722f);--basil:light-dark(#3d6884,#8db7d3);
---card:light-dark(#ffffff,#1a1512);--tick:light-dark(#f5e1d4,#2a1d18);--line:light-dark(#e3d9cc,#352a24);--warn:light-dark(#fff1d6,#3a2c12);
---water:light-dark(#a9d2ec,#3f7aa0);--flourc:light-dark(#fffdf7,#efe6d6);--dough:light-dark(#f0dcb8,#d9bd8e);--metal:light-dark(#dfe3e6,#55606a);--skin:light-dark(#e9b78e,#c98f66);--yeast:#c99a4a;--dark:light-dark(#3a2a22,#0d0907)}
+--card:light-dark(#ffffff,#17191c);--tick:light-dark(#f5e1d4,#202328);--line:light-dark(#e3d9cc,#2e3238);--warn:light-dark(#fff1d6,#33301e);
+--water:light-dark(#a9d2ec,#3f7aa0);--flourc:light-dark(#fffdf7,#efe6d6);--dough:light-dark(#f0dcb8,#d9bd8e);--metal:light-dark(#dfe3e6,#55606a);--skin:light-dark(#e9b78e,#c98f66);--yeast:#c99a4a;--dark:light-dark(#3a2a22,#0b0c0e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
@@ -214,7 +214,7 @@ header.band::after{height:4px}
 }
 @media(max-width:420px){.sc{grid-template-columns:64px minmax(0,1fr)}.dgw{max-width:none}}
 /* ---- What's new splash ---- */
-.splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 16px);background:radial-gradient(120% 80% at 50% 0%,#c4470f 0%,#5a1a10 45%,#0a0807 100%);color:#fff;overflow-y:auto}
+.splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 16px);background:radial-gradient(120% 80% at 50% 0%,#c4470f 0%,#5a1a10 45%,#0b0c0e 100%);color:#fff;overflow-y:auto}
 .splash .sp{width:min(100%,460px);text-align:center}
 .splash .logo{width:96px;margin:0 auto 10px;display:block}
 .splash .ver{display:inline-block;font:700 12px "Work Sans";letter-spacing:.14em;text-transform:uppercase;background:#0004;padding:5px 12px;border-radius:999px}
@@ -699,8 +699,10 @@ window.__ics=ics;
 /* ---------- What's new splash ----------
    RELEASE CHECKLIST: bump APP_VERSION here (1.0 → 1.1 …) AND VERSION in sw.js to 'v' + the same value,
    then add an entry at the TOP of RELEASES. Keep notes short: [emoji, one line]. */
-const APP_VERSION='1.0';
+const APP_VERSION='1.1';
 const RELEASES=[
+ {v:'1.1',date:'30 Nov 2026',title:'Cleaner dark mode',notes:[
+  ['🌑','Dark mode is now neutral charcoal, no brown tinge']]},
  {v:'1.0',date:'30 Nov 2026',title:'Fire it up',notes:[
   ['🔥','Plans every cook back from when you want to eat'],
   ['🥩','Brisket, pork shoulder, ribs, chicken, turkey and lamb'],
