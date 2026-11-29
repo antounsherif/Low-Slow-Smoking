@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0807">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Smokehouse">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>Antoun's Smokehouse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm pitmaster at the firebox; exact numbers, honest ranges
+   IDEA: a butcher-paper cook ticket clipped to an offset smoker, plus a deck of fire cards
+   PICTURE: live ticket with split logs + illustrated, timed step cards
+   COLOUR and TYPE: charred oxblood band, ember orange, smoke blue, pink butcher paper; Alfa Slab One + Work Sans
+   LAYOUT: same shell as Pizzeria da Antoun: four tabs, sticky ticket, one-screen Cook Day */
+:root{color-scheme:dark;--hdr:light-dark(#3b1a12,#0a0807);
+--bg:light-dark(#fbfaf8,#0f0c0a);--ink:light-dark(#231a15,#f3ebe2);--mute:light-dark(#6d625a,#b4a79b);
+--tom:light-dark(#c4470f,#f0722f);--basil:light-dark(#3d6884,#8db7d3);
+--card:light-dark(#ffffff,#1a1512);--tick:light-dark(#f5e1d4,#2a1d18);--line:light-dark(#e3d9cc,#352a24);--warn:light-dark(#fff1d6,#3a2c12);
+--water:light-dark(#a9d2ec,#3f7aa0);--flourc:light-dark(#fffdf7,#efe6d6);--dough:light-dark(#f0dcb8,#d9bd8e);--metal:light-dark(#dfe3e6,#55606a);--skin:light-dark(#e9b78e,#c98f66);--yeast:#c99a4a;--dark:light-dark(#3a2a22,#0d0907)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+header.band{position:relative;padding-top:max(clamp(28px,4vw,56px),calc(env(safe-area-inset-top) + 16px));background:var(--hdr);color:#fff;padding-bottom:clamp(56px,6vw,80px)}
+header h1{font-size:clamp(32px,5vw,52px)}
+header.band::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:linear-gradient(90deg,#7a1d10,#e8572a 45%,#f6b73c 80%,#fff3c4)}
+.brandrow{display:flex;align-items:center;gap:clamp(12px,2vw,20px);flex-wrap:wrap}
+.logo{width:clamp(72px,9vw,104px);height:auto;flex:none;filter:drop-shadow(0 6px 10px #0006)}
+.tb{margin-left:auto;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid #fff8;background:#fff;color:#1a1411;font:600 15px "Work Sans";cursor:pointer}
+header p{margin:10px 0 0;max-width:62ch;opacity:.93}
+.wrap{max-width:1240px;margin:-44px auto 0;padding:0 max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px 8px;box-shadow:0 10px 30px -18px #0005}
+fieldset{border:0;margin:0 0 18px;padding:0}
+legend,.lab{font-weight:600;font-size:15px;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;width:100%}
+legend small,.lab small{font-weight:500;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;font-size:15px;cursor:pointer;background:var(--bg)}
+.chip input:checked+span{background:var(--tom);border-color:var(--tom);color:#fff}
+.chip input:focus-visible+span,select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--basil);outline-offset:2px}
+select,input[type=datetime-local],input[type=number]{width:100%;min-height:44px;font:16px "Work Sans",sans-serif;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--tom);min-height:32px}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer}
+.step b{font-family:"Alfa Slab One",serif;font-weight:400;font-size:28px;min-width:2ch;text-align:center}
+.ticket{position:sticky;top:16px;background:var(--tick);border-radius:18px;padding:22px;border:1px solid var(--line);box-shadow:0 18px 40px -22px #0007}
+.ticket::before{content:"";position:absolute;left:0;right:0;top:-1px;height:10px;border-radius:18px 18px 0 0;background:repeating-linear-gradient(90deg,var(--tom) 0 14px,transparent 14px 22px)}
+.balls{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:10px 0 14px;min-height:56px}
+.ball{border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffaf0,#efdcbc 55%,#c9a978);box-shadow:inset -3px -5px 8px #a5835233,0 6px 8px -4px #0005}
+.brand{width:100%;font-size:13px;font-weight:700;color:var(--mute);margin:6px 0 0}.brand:first-child{margin-top:0}
+.more{font-weight:600;color:var(--mute)}
+.start{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.start .big{font-size:clamp(30px,4vw,44px);color:var(--tom)}
+.badge{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--basil);color:#fff}
+.badge.off{background:var(--mute)}
+.ing{width:100%;border-collapse:collapse}
+.ing td{padding:9px 0;border-top:1px dashed var(--line);vertical-align:baseline}
+.ing td.g{text-align:right;font-family:"Alfa Slab One",serif;font-size:24px;white-space:nowrap}
+.ing td.g small{font-family:"Work Sans";font-size:14px;color:var(--mute);margin-left:2px}
+.ing .n{font-weight:600}.ing .d{display:block;font-size:13px;color:var(--mute)}
+.ing th{text-align:left;font-size:13px;color:var(--basil);padding-top:14px}
+.tot{display:flex;justify-content:space-between;gap:10px;font-weight:600;padding-top:10px;border-top:2px solid var(--ink);margin-top:4px}
+.warns{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.warns li{background:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px}
+.btn{min-height:44px;padding:10px 18px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font:600 15px "Work Sans";cursor:pointer}
+
+.tl{max-width:1240px;margin:0 auto}
+[hidden]{display:none!important}
+.views{display:flex;gap:6px;margin-top:22px;background:#0002;padding:5px;border-radius:999px;width:max-content;max-width:100%}
+.views button{min-height:44px;padding:8px 20px;border-radius:999px;border:0;background:transparent;color:#fff;font:600 16px "Work Sans";cursor:pointer}
+.views button.on{background:#fff;color:var(--tom)}
+body.make header.band{padding-bottom:clamp(28px,4vw,44px)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn.go{background:var(--tom);color:#fff;font-size:17px;padding:12px 22px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.mk{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;margin-bottom:10px;color:var(--mute);font-size:14px}
+.tl h2{font-size:clamp(28px,3.5vw,40px);margin-bottom:6px}
+.tl>p{margin:0 0 20px;color:var(--mute)}
+.deckw{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:14px;align-items:center;max-width:960px;margin:0 auto}
+.nav{width:56px;height:56px;border-radius:50%;border:0;background:var(--tom);color:#fff;font-size:30px;line-height:1;cursor:pointer;box-shadow:0 8px 18px -10px #0008}
+.nav:disabled{opacity:.25;cursor:default}
+#deck{perspective:1400px;touch-action:pan-y;user-select:none;min-height:420px}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:10px}.prog i{display:block;height:100%;background:var(--tom)}
+.when b small{font:600 14px "Work Sans";color:var(--mute)}
+.amts i{display:block;font-style:normal;font-size:12px;color:var(--basil);font-weight:600}
+.link{background:none;border:0;color:var(--basil);font:600 15px "Work Sans";text-decoration:underline;cursor:pointer;min-height:44px;padding:0;margin-top:6px}
+.allbar{text-align:center;margin:16px 0}
+.all{display:none;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px;max-width:960px;margin:0 auto}
+.all.on{display:grid}
+.ov{display:flex;gap:10px;align-items:center;text-align:left;min-height:56px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:15px "Work Sans";cursor:pointer}
+.ov.cur{border-color:var(--tom)}
+.ov b{font-family:"Alfa Slab One",serif;font-weight:400;font-size:20px;color:var(--tom);min-width:1.6em}
+.ov span{flex:1}.ov small{display:block;color:var(--mute);font-size:13px}.ov em{font-style:normal;font-weight:600;color:var(--basil);white-space:nowrap}
+.ing tr.hd td{font-size:12px;font-weight:700;color:var(--mute);text-align:right;padding:0 0 4px;border:0}
+.ing td.a{text-align:right;font-size:13px;color:var(--basil);font-weight:600;padding-left:10px;max-width:9em}
+@media(prefers-reduced-motion:no-preference){.sc.fn{animation:fn .4s ease-out}.sc.fp{animation:fp .4s ease-out}@keyframes fn{from{transform:rotateY(-80deg);transform-origin:left;opacity:.2}}@keyframes fp{from{transform:rotateY(80deg);transform-origin:right;opacity:.2}}}
+.sc{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.sc.pre{border-color:var(--basil)}
+.dgw{background:var(--tick);border-radius:12px;display:grid;place-items:center;padding:8px;align-self:start}
+.dg{width:100%;height:auto}
+.dg .o{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.dg .w{fill:var(--water)}.dg .f{fill:var(--flourc)}.dg .d{fill:var(--dough)}.dg .r{fill:var(--tom)}.dg .y{fill:var(--yeast)}.dg .m{fill:var(--metal)}.dg .b{fill:var(--basil)}.dg .s{fill:var(--skin)}.dg .k{fill:var(--dark)}
+.when{font-size:14px;color:var(--mute);font-weight:600}
+.when b{color:var(--tom);font-family:"Alfa Slab One",serif;font-weight:400;font-size:20px;margin-right:6px}
+.sc h3{margin:2px 0 6px;font-size:19px;line-height:1.25}
+.sc p{margin:0 0 10px}
+.amts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.amts span{background:var(--tick);border-radius:8px;padding:4px 10px;font-size:14px;white-space:nowrap}
+.amts b{font-family:"Alfa Slab One",serif;font-weight:400;font-size:17px;margin-right:4px}
+.src{font-size:13px;color:var(--basil);font-weight:600;margin:-4px 0 10px}
+.tool{background:var(--tick);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px}
+.tool label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tool input{width:110px}
+.tool output{display:block;margin-top:6px;font-weight:600}
+.tmr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tmr .btn{background:var(--tom);color:#fff}
+.tmr .btn.on{background:var(--ink);color:var(--bg)}
+.tmr span{font-family:"Alfa Slab One",serif;font-size:22px;white-space:nowrap}
+.oven{margin-top:22px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--basil);border-radius:14px;padding:18px 20px}
+.oven h3{margin:0 0 6px}.oven ul{margin:0;padding-left:20px}
+.foot{font-size:13px;color:var(--mute);margin-top:22px;max-width:80ch}
+.foot a{color:var(--basil)}
+.bar{display:none}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.ticket{position:relative;top:0}
+.bar{display:flex;position:sticky;bottom:0;z-index:5;gap:12px;justify-content:space-between;align-items:center;background:var(--ink);color:var(--bg);padding:10px max(5vw,16px) max(10px,env(safe-area-inset-bottom));font-size:15px}
+.bar .btn{flex:none}body.make .bar{display:none}}
+@media(max-width:600px){.deckw{grid-template-columns:1fr 1fr}#deck{grid-column:1/-1;order:-1}.nav{justify-self:center}.two{grid-template-columns:minmax(0,1fr)}.panel{padding:16px 14px 4px}.sc{grid-template-columns:96px minmax(0,1fr);gap:12px;padding:14px}}
+@media(max-width:420px){.sc{grid-template-columns:minmax(0,1fr)}.dgw{max-width:180px}}
+@media(prefers-reduced-motion:no-preference){.ball{animation:pop .35s ease-out both}@keyframes pop{from{transform:scale(.6);opacity:0}}}
+/* ---- three sections ---- */
+.views button i{font-style:normal;margin-right:6px}
+.kv,.wrap{position:relative;z-index:1}
+.views small{font:500 13px "Work Sans";opacity:.8;margin-left:8px}.views small:empty{display:none}.views small.live{color:var(--basil);opacity:1;font-weight:700}
+.kv{max-width:1240px;margin:-44px auto 0;padding:0 max(5vw,16px)}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;align-items:start}
+.kh{font-size:22px;margin:0 0 14px}
+.kwel{background:var(--card);border:1px solid var(--basil);border-left:6px solid var(--basil);border-radius:14px;padding:14px 18px;margin-bottom:18px;box-shadow:0 10px 30px -18px #0005}
+.kact{justify-content:center;margin:22px 0 8px}
+.orow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px dashed var(--line)}
+.orow:first-child{border-top:0}.orow b{flex:1;min-width:8em}
+.orow label.pt{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.orow input[type=number]{width:76px}
+.link.sm{font-size:13px;min-height:0;margin:0}
+.kfrom{border-top:1px dashed var(--line);padding-top:12px;margin:0 0 16px}
+#room{margin-top:10px}
+.now{max-width:960px;margin:0 auto 26px;border-radius:20px;padding:22px 24px;background:linear-gradient(135deg,var(--tom),#7a1d10);color:#fff;box-shadow:0 22px 44px -24px #000a;position:relative;overflow:hidden}
+.now::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:#fff1}
+.now .tag{display:inline-block;font:700 12px "Work Sans";letter-spacing:.12em;text-transform:uppercase;background:#0003;padding:4px 10px;border-radius:999px}
+.now h3{font-family:"Alfa Slab One",serif;font-weight:400;font-size:clamp(26px,4vw,38px);line-height:1.1;margin:10px 0 4px}
+.now .cd{font-family:"Alfa Slab One",serif;font-size:clamp(34px,6vw,56px);line-height:1;margin:6px 0}
+.now p{margin:0;opacity:.92}
+.now .nx{margin-top:14px;padding-top:12px;border-top:1px solid #fff4;font-size:15px;opacity:.9}
+.now .acts .btn{background:#fff;color:var(--tom)}.now .acts .btn.ghost{background:transparent;color:#fff;border-color:#fff8}
+.now .pbar{height:6px;background:#0003;border-radius:3px;margin-top:14px;overflow:hidden}.now .pbar i{display:block;height:100%;background:#fff}
+.btn.dn{background:var(--basil);color:#fff}
+.sc.done{opacity:.75}.sc.done h3::before{content:"✓ ";color:var(--basil)}
+.ov.dn b{color:var(--basil)}
+.log{max-width:960px;margin:22px auto 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.log h3{margin:0 0 10px}
+.log textarea{width:100%;margin-top:10px;font:16px "Work Sans";padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.le{border-top:1px dashed var(--line);padding:12px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.le b{color:var(--yeast);letter-spacing:2px}.le span{flex:1;min-width:12em}.le small{display:block;color:var(--mute)}
+@media(max-width:900px){
+ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+ .views{position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;width:auto;max-width:none;border-radius:0;background:var(--ink);padding:6px 6px max(6px,env(safe-area-inset-bottom));justify-content:space-around;box-shadow:0 -8px 24px -12px #0008}
+ .views button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;font-size:12px;color:var(--bg);border-radius:14px}
+ .views button i{margin:0;font-size:22px}
+ .views small{font-size:10px;margin:0;line-height:1}
+ .views button.on small.live{color:#fff}
+ .views button.on{background:var(--tom);color:#fff}
+ header.band{padding-bottom:clamp(56px,8vw,80px)}
+}
+/* ---- compact header + one-screen Bake Day ---- */
+header.band,body.make header.band{padding:calc(env(safe-area-inset-top) + 22px) max(5vw,16px) 14px}
+header h1{line-height:1.2;padding-top:2px}
+header h1{font-size:clamp(22px,3vw,34px)}
+.logo{width:clamp(40px,5vw,60px)}
+.brandrow{flex-wrap:nowrap;gap:12px}
+.tb{min-height:36px;padding:6px 12px;font-size:13px;white-space:nowrap}
+.views{margin-top:12px}
+header.band::after{height:4px}
+.wrap,.kv{margin-top:16px}
+#vMake.band{padding-top:12px;padding-bottom:16px}
+.mk{margin-bottom:8px;font-size:13px}.mk .link{min-height:32px;margin:0;font-size:14px}
+.now{padding:14px 18px;margin-bottom:12px;border-radius:16px}
+.now h3{font-size:clamp(20px,3vw,30px);margin:6px 0 2px}
+.now .cd{font-size:clamp(28px,5vw,44px);margin:4px 0}
+.now .acts{margin-top:10px}.now .acts .btn{min-height:40px;padding:8px 14px}
+.now .nx{margin-top:10px;padding-top:8px;font-size:14px}
+.now .pbar{margin-top:10px}
+@media(max-width:900px){.views{margin-top:0}.mk .link{display:none}header.band,body.make header.band{padding-bottom:12px}}
+@media(max-width:600px){
+ .sc{grid-template-columns:72px minmax(0,1fr);gap:10px;padding:12px}
+ .dgw{padding:4px}
+ .sc h3{font-size:17px;margin:0 0 4px}.sc p{font-size:15px;line-height:1.45;margin-bottom:8px}
+ .prog{margin-bottom:6px}.when{font-size:13px}.when b{font-size:17px}
+ .sc .acts{margin-top:8px}.sc .acts .btn,.tmr .btn{min-height:40px;padding:8px 14px}
+ .sc .link#showAll{display:none}
+ #deck{min-height:0}
+ .deckw{gap:8px}.nav{width:46px;height:46px;font-size:26px}
+ .allbar{margin:10px 0}
+}
+@media(max-width:420px){.sc{grid-template-columns:64px minmax(0,1fr)}.dgw{max-width:none}}
+/* ---- What's new splash ---- */
+.splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 16px);background:radial-gradient(120% 80% at 50% 0%,#c4470f 0%,#5a1a10 45%,#0a0807 100%);color:#fff;overflow-y:auto}
+.splash .sp{width:min(100%,460px);text-align:center}
+.splash .logo{width:96px;margin:0 auto 10px;display:block}
+.splash .ver{display:inline-block;font:700 12px "Work Sans";letter-spacing:.14em;text-transform:uppercase;background:#0004;padding:5px 12px;border-radius:999px}
+.splash h2{font-family:"Alfa Slab One",serif;font-weight:400;font-size:clamp(28px,7vw,40px);line-height:1.1;margin:12px 0 4px}
+.splash .dt{opacity:.75;font-size:14px;margin-bottom:16px}
+.splash ul{list-style:none;margin:0 0 20px;padding:0;text-align:left;display:grid;gap:8px}
+.splash li{display:flex;gap:12px;align-items:center;background:#ffffff14;border:1px solid #ffffff22;border-radius:14px;padding:11px 14px;font-size:15px;line-height:1.35}
+.splash li i{font-style:normal;font-size:22px;flex:none;width:28px;text-align:center}
+.splash .rel{text-align:left;margin:0 0 10px;border-radius:16px;background:#0000002e;border:1px solid #ffffff22}
+.splash .rel summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:10px;padding:12px 16px;min-height:44px}
+.splash .rel summary::-webkit-details-marker{display:none}
+.splash .rel summary::after{content:"›";margin-left:auto;font-size:22px;line-height:1;transition:transform .2s;opacity:.8}
+.splash .rel[open] summary::after{transform:rotate(90deg)}
+.splash .rel summary b{font:700 15px "Work Sans";white-space:nowrap}.splash .rel summary span{opacity:.9;font-size:15px}
+.splash .rel summary small{opacity:.6;font-size:12px;white-space:nowrap}
+.splash .rel ul{margin:0;padding:0 10px 10px}
+.splash .rel:not([open]){opacity:.85}
+.splash h2{margin-bottom:16px}
+.splash .btn{background:#fff;color:#c4470f;font-size:17px;padding:14px 28px;border-radius:999px;box-shadow:0 12px 30px -12px #000a}
+@media(prefers-reduced-motion:no-preference){.splash{animation:spIn .35s ease-out}.splash li{animation:spLi .45s ease-out both}@keyframes spIn{from{opacity:0}}@keyframes spLi{from{opacity:0;transform:translateY(10px)}}}
+.verlink{display:block;margin:4px auto 0;text-align:center;color:var(--mute);font-size:13px;background:none;border:0;text-decoration:underline;cursor:pointer;min-height:44px}
+/* no explanatory paragraphs: the UI speaks for itself */
+.hint,.kwel,.foot,.kfrom,.src{display:none!important}
+.now{cursor:pointer}
+.allbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+@media(max-width:900px){.mk{display:none}}
+#startHint{color:var(--tom);font-weight:700;font-size:15px;margin-top:8px}#startHint.late{color:#e33}
+#vJournal .oven,#vJournal .log{max-width:960px;margin:0 auto 18px}
+/* ---- Bake Day step card: Mark done + timer always visible, long text scrolls inside the card ---- */
+.sca{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.sca .acts,.sca .tmr{margin:0}
+@media(max-width:900px){
+ #deck .sc{max-height:var(--availH,none);overflow:hidden}
+ #deck .scc{display:flex;flex-direction:column;min-height:0;max-height:calc(var(--availH,100vh) - 26px)}
+ #deck .scb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 14px),transparent);padding-bottom:6px}
+ #deck .sca{flex:none}
+ .now{padding:12px 16px;margin-bottom:10px}
+ .now h3{font-size:20px;margin:4px 0 2px}.now p{font-size:14px;margin:0}
+ .now .nx{margin-top:6px;padding-top:6px;font-size:13px}.now .pbar{margin-top:8px}
+}
+/* ---- Bake Day dock: arrows + buttons pinned just above the bottom menu (iPhone) ---- */
+@media(max-width:900px){
+ #vMake{padding-bottom:calc(var(--dockH,118px) + 12px)}
+ #vMake::after{content:"";position:fixed;left:0;right:0;bottom:var(--tabH,72px);height:var(--dockH,118px);z-index:9;pointer-events:none;
+   background:linear-gradient(to bottom,transparent,var(--bg) 18px)}
+ #vMake .allbar{position:fixed;left:0;right:0;bottom:calc(var(--tabH,72px) + 10px);z-index:10;margin:0;padding:0 12px;flex-wrap:nowrap;gap:8px}
+ #vMake .allbar .btn{min-height:44px;height:44px;padding:0 14px;font-size:15px;white-space:nowrap;margin:0}
+ #vMake .allbar #resetDone{width:44px;padding:0;font-size:20px}
+ #vMake .nav{position:fixed;z-index:10;bottom:calc(var(--tabH,72px) + 64px);width:46px;height:46px;font-size:26px}
+ #prev{left:calc(25% - 23px)}#next{right:calc(25% - 23px)}
+}
+.ck{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.ck li{position:relative;padding-left:26px;line-height:1.35}
+.ck li::before{content:"";position:absolute;left:0;top:.2em;width:16px;height:16px;border-radius:50%;border:2px solid var(--tom);box-sizing:border-box}
+.sc.done .ck li::before{background:var(--basil);border-color:var(--basil)}
+@media(max-width:600px){.ck{gap:4px}.ck li{font-size:15px}}
+.tipbox div+div{margin-top:6px;padding-top:6px;border-top:1px solid #f6c94544}
+.tipbox{background:#f6c94522;border:1px solid #f6c94566;border-left:4px solid #f6c945;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:15px;line-height:1.4}
+.tipb{min-width:44px;padding:0 10px;font-size:18px}.tipb.on{background:#f6c945;border-color:#f6c945}
+#ovenTips li b{color:var(--ink)}
+/* ---- app shell: page never scrolls, body does (stops iOS nudging the bottom menu) ---- */
+/* iOS home-screen apps with a see-through status bar measure the screen without it, leaving a gap under fixed bottom bars: add it back */
+html{height:calc(100% + env(safe-area-inset-top));overflow:hidden}
+body{height:100%;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scrolling:touch}
+
+:root{--wd:light-dark(#c48f5e,#a8794c);--bk:light-dark(#4a2617,#2a140b);--pk:light-dark(#d97a68,#c4675a);--bp:light-dark(#efc3ac,#d9a68c)}
+.dg .e{fill:var(--tom)}.dg .yy{fill:#f6b73c}.dg .wd{fill:var(--wd)}.dg .bk{fill:var(--bk)}.dg .pk{fill:var(--pk)}.dg .bp{fill:var(--bp)}
+.dg .fl{fill:none;stroke:var(--tom);stroke-width:2.5;stroke-dasharray:5 4;stroke-linecap:round}
+.lgs{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:12px 0 14px;min-height:30px}
+.lg{width:38px;height:13px;border-radius:7px;background:linear-gradient(#d39a64,#8a5a33);position:relative;box-shadow:0 4px 6px -3px #0006}
+.lg::after{content:"";position:absolute;right:-3px;top:0;width:13px;height:13px;border-radius:50%;background:radial-gradient(#f1d3a8 25%,#b07a4a 28% 55%,#f1d3a8 58% 70%,#8a5a33 72%)}
+@media(prefers-reduced-motion:no-preference){.lg{animation:lgIn .35s ease-out both}@keyframes lgIn{from{transform:translateY(-8px);opacity:0}}}
+.ing td.g{font-size:22px;padding-left:10px}
+.pit{font-weight:600;margin:0 0 14px}.pit small{display:block;font-weight:500;color:var(--mute)}
+.rules textarea{min-height:90px}
+.rules h3+textarea{margin-top:6px}.rules textarea+h3{margin-top:14px}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="brandrow"><svg class="logo" viewBox="0 0 120 120" role="img" aria-label="Offset smoker logo"><defs><clipPath id="lc"><circle cx="60" cy="60" r="56"/></clipPath><linearGradient id="lgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6b73c"/><stop offset=".55" stop-color="#e8572a"/><stop offset="1" stop-color="#7a1d10"/></linearGradient></defs>
+  <g clip-path="url(#lc)"><rect width="120" height="120" fill="url(#lgr)"/><rect y="100" width="120" height="20" fill="#3a2418"/>
+  <g fill="#f7f1ea" opacity=".92"><circle cx="39" cy="24" r="7"/><circle cx="48" cy="15" r="9"/><circle cx="61" cy="10" r="10"/><circle cx="74" cy="13" r="7"/></g>
+  <rect x="34" y="28" width="9" height="34" rx="2" fill="#1a1411"/><rect x="31" y="26" width="15" height="5" rx="2" fill="#1a1411"/>
+  <rect x="28" y="56" width="76" height="36" rx="17" fill="#1a1411"/><path d="M30 74h72" stroke="#f7f1ea" stroke-width="2" opacity=".5"/><path d="M58 64h22" stroke="#f7f1ea" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="92" cy="66" r="5" fill="#f7f1ea"/><path d="M92 66l2-3" stroke="#1a1411" stroke-width="1.5"/>
+  <rect x="8" y="68" width="24" height="24" rx="3" fill="#1a1411"/><path d="M14 88c-3-5 1-9 4-12 0 4 4 4 4 8 0 3-2 4-8 4z" fill="#f6b73c"/>
+  <path d="M38 92v10M94 92v10" stroke="#1a1411" stroke-width="4"/><circle cx="94" cy="104" r="8" fill="#1a1411"/><circle cx="94" cy="104" r="3" fill="#e8572a"/></g>
+  <circle cx="60" cy="60" r="56" fill="none" stroke="#fff" stroke-width="4"/></svg><h1>Antoun's Smokehouse</h1><button type="button" class="tb" id="themeBtn">Light mode</button></div>
+  <nav class="views" aria-label="Sections"><button type="button" data-v="kitchen"><i>⚙️</i>My Pit</button><button type="button" data-v="plan"><i>🧮</i>Cook Plan</button><button type="button" data-v="bake"><i>🔥</i>Cook Day<small id="tabStart"></small></button><button type="button" data-v="journal"><i>💡</i>Tips &amp; Log</button></nav>
+</header>
+
+<main class="kv view" id="vKitchen" hidden>
+  <div class="kwel" id="kWelcome"><b>Set up your pit once.</b></div>
+  <div class="kgrid">
+    <section class="panel"><h2 class="kh">🔥 Smoker</h2>
+      <p class="pit">Oklahoma Joe's Longhorn Reverse Flow<small>Tuning plates · charcoal basket · gaskets · stack extension · grate probes</small></p>
+      <fieldset><legend>Setup</legend><div class="chips" id="kFlow"></div></fieldset>
+      <fieldset><label class="lab" for="kPre">Fire up to steady temp <small id="kPreV"></small></label><input type="range" id="kPre" data-k="pre" min="30" max="90" step="5"></fieldset>
+    </section>
+    <section class="panel"><h2 class="kh">🪵 Fuel</h2>
+      <fieldset><legend>Starter charcoal</legend><div class="chips" id="kCoal"></div></fieldset>
+      <fieldset><legend>Wood I keep</legend><div class="chips" id="kWoods"></div></fieldset>
+    </section>
+    <section class="panel"><h2 class="kh">🧰 Habits</h2>
+      <fieldset><legend>Spritz</legend><div class="chips" id="kSpritz"></div></fieldset>
+      <fieldset><legend>Long rests go in</legend><div class="chips" id="kHold"></div></fieldset>
+    </section>
+  </div>
+  <div class="acts kact"><button class="btn go" type="button" data-v="plan">Plan a cook →</button></div>
+  <button type="button" class="verlink" id="verLink"></button>
+</main>
+
+<main class="wrap view" id="vSetup">
+  <form class="panel" id="f" onsubmit="return false">
+    <fieldset><label class="lab" for="eat">When do you want to eat?</label><input type="datetime-local" id="eat"><div id="startHint"></div></fieldset>
+    <fieldset><legend>Cook</legend><div class="chips" id="meat"></div></fieldset>
+    <fieldset id="amtW"><label class="lab" for="kg">Raw weight <small id="kgV"></small></label><input type="range" id="kg"></fieldset>
+    <fieldset id="amtR"><div class="lab">Racks</div><div class="step"><button type="button" id="minus" aria-label="Fewer racks">−</button><b id="racks">2</b><button type="button" id="plus" aria-label="More racks">+</button></div></fieldset>
+    <fieldset><legend>Pit temp (grate)</legend><div class="chips" id="temp"></div></fieldset>
+    <fieldset id="wrapF"><legend>Wrap</legend><div class="chips" id="wrap"></div></fieldset>
+    <fieldset><label class="lab" for="rest">Rest / hold <small id="restV"></small></label><input type="range" id="rest"></fieldset>
+    <fieldset id="woodF"><legend>Wood <small><button type="button" class="link sm" data-v="kitchen">edit wood</button></small></legend><div class="chips" id="wood"></div></fieldset>
+    <fieldset><legend>Outside today</legend><div class="chips" id="wx"></div></fieldset>
+    <fieldset><legend>Wind</legend><div class="chips" id="wind"></div></fieldset>
+  </form>
+
+  <section class="ticket" aria-live="polite">
+    <div class="start"><span>Light the fire</span><span class="big" id="startT"></span><span id="startD"></span></div>
+    <span class="badge" id="badge"></span>
+    <div class="lgs" id="lgs"></div>
+    <table class="ing" id="ing"></table>
+    <div class="tot"><span id="totL"></span><span id="tot"></span></div>
+    <ul class="warns" id="warns"></ul>
+    <div class="acts"><button class="btn go" type="button" data-v="bake">Go to Cook Day →</button><button class="btn ghost" type="button" id="copy">Copy plan</button></div>
+  </section>
+</main>
+
+<section class="band tl view" id="vMake" hidden>
+  <div class="mk"><button type="button" class="link" data-v="plan">← Back to Cook Plan</button><span id="mkSum"></span></div>
+  <div class="now" id="now" aria-live="polite"></div>
+  <div class="deckw" id="deckw"><button type="button" class="nav" id="prev" aria-label="Previous step">‹</button><div id="deck"></div><button type="button" class="nav" id="next" aria-label="Next step">›</button></div>
+  <div class="allbar"><button type="button" class="btn" id="allBtn">See all steps</button> <button type="button" class="btn go" id="icsBtn">📅 Add to Calendar</button> <button type="button" class="btn ghost" id="resetDone" aria-label="Reset ticks" hidden>↺</button></div>
+  <div class="all" id="all"></div>
+</section>
+
+<main class="band view" id="vJournal" hidden>
+  <div class="oven" id="ovenTips"></div>
+  <section class="log rules"><h3><label for="noteMeat">My rules: <span id="nMeat"></span></label></h3><textarea id="noteMeat" placeholder="What always works for this cut…"></textarea>
+    <h3><label for="notePit">My Longhorn rules</label></h3><textarea id="notePit" placeholder="Probe offsets, how many splits to preheat, hot spots…"></textarea></section>
+  <section class="log" id="logBox"><h3>How did it go?</h3>
+    <div class="chips" id="stars"></div>
+    <textarea id="logNote" rows="3" placeholder="Bark, tenderness, smoke ring, what you'd change…"></textarea>
+    <div class="acts"><button type="button" class="btn go" id="logSave">Save to cook log</button></div>
+    <div id="logList"></div>
+  </section>
+</main>
+
+<script>
+{
+const MEAT=[
+ {id:'brisket',n:'Brisket (packer)',k:'w',min:3,max:9,def:6,hpk:2.3,temps:[107,120,135],t:120,wraps:['paper','foil','boat','none'],wrap:'paper',wrapF:.55,wrapAt:'68–74°C, once the bark is set and doesn\u2019t smear',pull:'Probe tender: it slides into the flat like warm butter, usually 93–96°C',pS:'~95°C',pD:'probe tender in the flat',pullT:95,rest:[1,12,3],yield:.5,rub:'spg',spritz:1,
+  prep:['Trim the fat cap to about 6 mm','Round off thin edges so they don\u2019t burn','Salt all over, then pepper and garlic','Back in the fridge, uncovered, overnight'],ptip:'Trim it straight from the fridge (or after 30 min in the freezer): cold fat cuts cleanly.',slice:'Separate point and flat along the fat seam. Slice the flat against the grain, pencil-thick. Cube the point for burnt ends.'},
+ {id:'butt',n:'Pork shoulder',k:'w',min:2,max:6,def:4,hpk:2.6,temps:[107,120,135],t:120,wraps:['foil','paper','boat','none'],wrap:'foil',wrapF:.55,wrapAt:'70–74°C, once the bark is deep mahogany',pull:'The bone wiggles free and the probe slides in everywhere, about 93–96°C',pS:'~95°C',pD:'bone wiggles free',pullT:95,rest:[1,6,1.5],yield:.55,rub:'pork',spritz:1,
+  prep:['Trim loose flaps and hard fat; keep the fat cap','Pat dry, thin binder (mustard or oil)','All of the rub','Back in the fridge overnight'],slice:'Pull with forks or gloved hands. Twist out the bone, pick out fat pockets and toss with the wrap juices.'},
+ {id:'spares',n:'Pork spare ribs',k:'r',rk:1.4,per:3,hrs:5,temps:[107,120,135],t:120,wraps:['foil','paper','none'],wrap:'foil',wrapF:.5,wrapAt:'about halfway, when the colour is right and the bark is set',pull:'Bend test: lift one end with tongs; it sags and the surface cracks. About 90–93°C between the bones',pS:'bend test',pD:'~90–93°C between bones',pullT:92,rest:[.25,1,.25],rub:'pork',spritz:1,glaze:1,slice:'Flip bone-side up and cut between the bones.'},
+ {id:'backs',n:'Baby back ribs',k:'r',rk:.9,per:2,hrs:4.2,temps:[107,120,135],t:120,wraps:['foil','paper','none'],wrap:'foil',wrapF:.5,wrapAt:'about halfway, when the colour is right and the bark is set',pull:'Bend test: lift one end with tongs; it sags and the surface cracks. About 90–93°C between the bones',pS:'bend test',pD:'~90–93°C between bones',pullT:92,rest:[.25,1,.25],rub:'pork',spritz:1,glaze:1,slice:'Flip bone-side up and cut between the bones.'},
+ {id:'beefribs',n:'Beef short ribs',k:'r',rk:2,per:3,hrs:8.5,temps:[120,135],t:120,wraps:['none','paper'],wrap:'none',wrapF:.6,wrapAt:'72–75°C, if the bark is dark enough',pull:'Probe tender between the bones, around 96–99°C',pS:'~97°C',pD:'probe tender',pullT:97,rest:[.5,2,1],rub:'spg',spritz:1,slice:'Slice between the bones: one bone feeds one hungry person.'},
+ {id:'chicken',n:'Whole chicken',k:'w',min:1.2,max:2.5,def:1.8,hpk:1.1,temps:[135,160,175],t:160,wraps:['none'],wrap:'none',pull:'Breast 72°C and thigh 80°C or more. It rests up past the safe 74°C',pS:'72°C',pD:'breast · thigh 80°C+',pullT:72,exact:1,bird:1,rest:[.25,.75,.25],yield:.5,rub:'bird',spritz:0,
+  prep:['Spatchcock: cut out the backbone, press flat','Salt all over and under the skin','Uncovered in the fridge overnight so the skin dries'],ptip:'Dry skin is crisp skin: pat it dry again before it goes on.',slice:'Take off the legs and wings, then slice the breast across.'},
+ {id:'turkey',n:'Turkey',k:'w',min:3,max:9,def:5,hpk:.95,temps:[135,160,175],t:160,wraps:['none'],wrap:'none',pull:'Breast 72°C and thigh 80°C or more. It rests up past the safe 74°C',pS:'72°C',pD:'breast · thigh 80°C+',pullT:72,exact:1,bird:1,rest:[.5,1.5,.75],yield:.5,rub:'bird',spritz:0,
+  prep:['Spatchcock it','Salt all over and under the skin','Uncovered in the fridge overnight (up to 2 days)'],slice:'Take the breasts off whole and slice across; carve the thighs off the bone.'},
+ {id:'lamb',n:'Lamb leg, pink',k:'w',min:1.5,max:3.5,def:2.5,hpk:1.35,temps:[107,120,135],t:120,wraps:['none'],wrap:'none',pull:'Medium-rare: pull at 57°C (62°C for medium). It climbs 2–3°C while resting',pS:'57°C',pD:'medium-rare',pullT:57,exact:1,rest:[.25,1,.5],yield:.55,rub:'lamb',spritz:0,
+  prep:['Trim the silverskin','Garlic slivers and rosemary into small slits, if you like','Rub all over','Fridge overnight'],slice:'Slice across the grain, carving parallel to the bone.'},
+ {id:'lambp',n:'Lamb leg, pulled',k:'w',min:1.5,max:3.5,def:2.5,hpk:2.8,temps:[107,120,135],t:120,wraps:['foil','paper','none'],wrap:'foil',wrapF:.55,wrapAt:'70–74°C, once the bark has set',pull:'Probe tender and the bone pulls clean, about 92–95°C',pS:'~93°C',pD:'pulls apart',pullT:93,rest:[.5,3,1],yield:.5,rub:'lamb',spritz:1,
+  prep:['Trim the silverskin','Rub all over','Fridge overnight'],slice:'Pull into chunks, discard the bone and gristle and toss with the wrap juices.'}];
+const TEMPS={107:{F:225,rate:1},120:{F:250,rate:1.3},135:{F:275,rate:1.6},160:{F:320,rate:2.2},175:{F:350,rate:2.6}};
+const WRAP={paper:{n:'Butcher paper',f:.9},foil:{n:'Foil',f:.85},boat:{n:'Foil boat',f:.9},none:{n:'No wrap',f:1}};
+const FLOW={rf:{n:'Reverse flow'},trad:{n:'Traditional offset'}};
+const WOOD=[{id:'oak',n:'Oak'},{id:'manuka',n:'M\u0101nuka'},{id:'apple',n:'Apple'},{id:'cherry',n:'Cherry'},{id:'hickory',n:'Hickory'},{id:'mix',n:'Oak + fruitwood'}];
+const COAL={brq:{n:'Briquettes',kg:2.5,d:'one full chimney'},lump:{n:'Lump',kg:1.5,d:'¾ of a chimney'}};
+const SPR=[{id:'acv',n:'Cider vinegar + water'},{id:'juice',n:'Apple juice'},{id:'broth',n:'Beef broth'},{id:'water',n:'Water'},{id:'none',n:'No spritz'}];
+const HOLD={oven:{n:'Oven at 65–70°C'},bin:{n:'Chilly bin + towels'}};
+const WX={warm:{n:'☀️ Warm',t:24},mild:{n:'🌤️ Mild',t:15},cold:{n:'❄️ Cold',t:6}};
+const WIND={calm:{n:'Calm',f:1},breezy:{n:'Breezy',f:1.05},windy:{n:'Windy',f:1.12}};
+const RUB={spg:[['Kosher salt',1,'coarse'],['Black pepper',1,'coarse, 16 mesh'],['Garlic granules',.25,'']],
+ pork:[['Kosher salt',.9,''],['Brown sugar',1.2,''],['Smoked paprika',.5,''],['Black pepper',.3,''],['Garlic granules',.2,'']],
+ bird:[['Kosher salt',1.2,'the dry brine'],['Black pepper',.3,''],['Smoked paprika',.4,''],['Garlic granules',.3,'']],
+ lamb:[['Kosher salt',1,''],['Black pepper',.5,''],['Garlic granules',.4,''],['Dried rosemary',.2,'or fresh, chopped']]};
+const opts=o=>Object.entries(o).map(([id,v])=>({id,n:v.n}));
+const $=s=>document.getElementById(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const local=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const later=new Date();later.setDate(later.getDate()+2);later.setHours(18,0,0,0);
+const mo=new Date().getMonth()+1,autoWx=[12,1,2].includes(mo)?'warm':[6,7,8].includes(mo)?'cold':'mild'; // NZ seasons
+const DEF={meat:'brisket',kg:6,racks:2,temp:120,wrap:'paper',rest:3,wood:'oak',wx:autoWx,wind:'calm',eat:local(later)};
+const KDEF={flow:'rf',coal:'brq',woods:['oak','apple','manuka'],spritz:'acv',hold:'oven',pre:60,setup:false};
+let S={...DEF},K={...KDEF};
+try{const j=JSON.parse(localStorage.getItem('smPit')||'null');if(j)K={...KDEF,...j}}catch(e){}
+try{const j=JSON.parse(localStorage.getItem('smPlan')||'null');if(j)S={...DEF,...j}}catch(e){}
+if(!MEAT.some(m=>m.id===S.meat))S={...DEF};
+K.woods=(Array.isArray(K.woods)?K.woods:[]).filter(id=>WOOD.some(w=>w.id===id));if(!K.woods.length)K.woods=[...KDEF.woods];
+const stale=new Date(S.eat).getTime()<Date.now()-12*36e5;
+if(stale){S.eat=local(later);S.wx=autoWx}
+const save=()=>{try{localStorage.setItem('smPlan',JSON.stringify(S));localStorage.setItem('smPit',JSON.stringify(K))}catch(e){}};
+let NOTES={};try{NOTES=JSON.parse(localStorage.getItem('smNotes')||'{}')||{}}catch(e){}
+const meat=()=>MEAT.find(m=>m.id===S.meat);
+
+const chips=(key,list)=>{$(key).innerHTML=list.map(o=>`<label class="chip"><input type="radio" name="${key}" value="${o.id}" ${String(S[key])===String(o.id)?'checked':''}><span>${esc(o.n)}</span></label>`).join('')};
+chips('meat',MEAT);chips('wx',opts(WX));chips('wind',opts(WIND));
+const planWoods=()=>{if(!K.woods.includes(S.wood))S.wood=K.woods[0];chips('wood',WOOD.filter(w=>K.woods.includes(w.id)));$('woodF').hidden=K.woods.length<2};
+function meatUI(){const m=meat();
+  if(!m.temps.includes(S.temp))S.temp=m.t;if(!m.wraps.includes(S.wrap))S.wrap=m.wrap;
+  chips('temp',m.temps.map(t=>({id:t,n:`${t}°C · ${TEMPS[t].F}°F`})));chips('wrap',m.wraps.map(w=>({id:w,n:WRAP[w].n})));
+  $('wrapF').hidden=m.wraps.length<2;$('amtW').hidden=m.k!=='w';$('amtR').hidden=m.k!=='r';
+  const k=$('kg');if(m.k==='w'){S.kg=Math.min(m.max,Math.max(m.min,S.kg));k.min=m.min;k.max=m.max;k.step=.1;k.value=S.kg}
+  const r=$('rest');S.rest=Math.min(m.rest[1],Math.max(m.rest[0],S.rest));r.min=m.rest[0];r.max=m.rest[1];r.step=.25;r.value=S.rest;
+  $('eat').value=S.eat}
+planWoods();meatUI();
+
+/* ---------- My Pit ---------- */
+const kchips=(el,key,list,multi)=>{$(el).innerHTML=list.map(o=>`<label class="chip"><input type="${multi?'checkbox':'radio'}" name="k_${key}" data-k="${key}" value="${o.id}" ${multi?(K[key].includes(o.id)?'checked':''):(String(K[key])===String(o.id)?'checked':'')}><span>${esc(o.n)}</span></label>`).join('')};
+function kitchen(){kchips('kFlow','flow',opts(FLOW));kchips('kCoal','coal',opts(COAL));kchips('kWoods','woods',WOOD,true);kchips('kSpritz','spritz',SPR);kchips('kHold','hold',opts(HOLD));
+  $('kPre').value=K.pre;$('kPreV').textContent=K.pre+' min';$('kWelcome').hidden=K.setup}
+kitchen();
+
+/* ---------- diagrams ---------- */
+const V=b=>`<svg class="dg" viewBox="0 0 120 96" aria-hidden="true">${b}</svg>`;
+const clock=(x,y)=>`<circle cx="${x}" cy="${y}" r="13" class="f"/><circle cx="${x}" cy="${y}" r="13" class="o"/><path class="o" d="M${x} ${y-7}v7l5 4"/>`;
+const slab=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" class="bk"/><path class="f" d="M${x+6} ${y+3}h${w-12}v3H${x+6}z" opacity=".8"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" class="o"/>`;
+const board='<rect x="4" y="70" width="112" height="18" rx="5" class="wd"/><rect x="4" y="70" width="112" height="18" rx="5" class="o"/>';
+const knife='<path class="m" d="M74 36l36-22 4 7-34 21z"/><path class="o" d="M74 36l36-22 4 7-34 21z"/><path class="k" d="M60 44l14-8 6 6-14 8z"/><path class="o" d="M60 44l14-8 6 6-14 8z"/>';
+const flames=(x,y)=>`<path class="e" d="M${x} ${y}c-6-8 2-14 2-22 6 6 12 10 10 22z"/><path class="yy" d="M${x+3} ${y}c-2-5 1-8 2-12 3 4 5 7 4 12z"/>`;
+const pitBody=st=>`<rect x="34" y="30" width="80" height="44" rx="20" class="m"/><rect x="6" y="46" width="30" height="28" rx="4" class="m"/><rect x="${st}" y="6" width="9" height="28" class="m"/><path class="o" d="M34 50a20 20 0 0 1 20-20h40a20 20 0 0 1 20 20v4a20 20 0 0 1-20 20H54a20 20 0 0 1-20-20z M6 46h30v28H6z M${st} 6h9v26h-9z M42 74v16M106 74v16"/><path class="o" d="M40 52h68" stroke-dasharray="3 3"/>${flames(14,70)}`;
+const DG={
+ rub:V(board+slab(18,46,70,24)+'<rect x="78" y="6" width="26" height="30" rx="5" class="m"/><path class="o" d="M78 12h26v24H78z"/><rect x="76" y="4" width="30" height="8" rx="3" class="k"/><g class="k">'+[[84,42],[90,48],[80,52],[94,40],[86,58]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8"/>`).join('')+'</g>'),
+ trim:V(board+slab(14,44,70,26)+knife),
+ chimney:V('<rect x="16" y="82" width="88" height="8" rx="3" class="m"/><path class="m" d="M38 30h44v52H38z"/><path class="o" d="M38 30h44v52H38z M82 50h18v8H82 M38 66h44"/><g class="k">'+[44,52,60,68,76].map(x=>`<circle cx="${x}" cy="74" r="4"/>`).join('')+'</g><g class="e">'+[48,64].map(x=>`<circle cx="${x}" cy="74" r="2"/>`).join('')+'</g>'+flames(44,30)+flames(58,30)+flames(70,30)),
+ pitRF:V(pitBody(38)+'<path class="fl" d="M30 62L40 64H108V44H48V8"/><path class="o" d="M40 64h68"/>'),
+ pitTR:V(pitBody(103)+'<path class="fl" d="M30 58L40 50H107V8"/>'),
+ meaton:V('<rect x="34" y="30" width="80" height="44" rx="20" class="m"/><path class="o" d="M34 50a20 20 0 0 1 20-20h40a20 20 0 0 1 20 20v4a20 20 0 0 1-20 20H54a20 20 0 0 1-20-20z"/>'+slab(48,38,52,18)+'<path class="o" d="M38 58h72" stroke-dasharray="3 3"/><path class="o" d="M70 42c-10-30-50-30-50-4"/><rect x="6" y="36" width="26" height="30" rx="5" class="k"/><rect x="10" y="41" width="18" height="10" rx="2" class="f"/><path class="o" d="M6 36h26v30H6z"/>'),
+ split:V('<rect x="56" y="34" width="58" height="44" rx="4" class="m"/><rect x="64" y="46" width="34" height="24" rx="3" class="k"/><path class="o" d="M56 34h58v44H56z M64 46h34v24H64z"/>'+flames(74,68)+flames(84,68)+'<path class="wd" d="M8 22l40-8 8 14-40 8z"/><path class="o" d="M8 22l40-8 8 14-40 8z M14 28l36-8"/><ellipse cx="52" cy="21" rx="4" ry="7" class="f" transform="rotate(-12 52 21)"/><path class="o" d="M30 44q18 14 30 12 M54 50l6 6-8 3"/>'),
+ spritz:V(board+slab(14,48,72,22)+'<path class="w" d="M86 16h16v8l6 6v34a5 5 0 0 1-5 5H87a5 5 0 0 1-5-5V30l4-6z"/><path class="o" d="M86 16h16v8l6 6v34a5 5 0 0 1-5 5H87a5 5 0 0 1-5-5V30l4-6z M86 16l-12 4"/><g class="w">'+[[66,20],[60,26],[68,30],[56,34],[62,38],[52,42]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.2"/>`).join('')+'</g>'),
+ wrap:V('<path class="bp" d="M10 30l70-20 32 50-74 26z"/><path class="o" d="M10 30l70-20 32 50-74 26z"/>'+slab(34,36,48,22)+'<path class="o" d="M96 18q14 10 4 26 M98 38l2 6 6-3"/>'),
+ probe:V(board+slab(10,42,76,28)+'<path class="o" d="M58 52L84 22"/><circle cx="94" cy="20" r="18" class="f"/><circle cx="94" cy="20" r="18" class="o"/><path class="o" d="M94 20l8-8"/><path class="e" d="M80 22a14 14 0 0 1 28 0" opacity=".35"/>'),
+ rest:V('<rect x="10" y="38" width="80" height="48" rx="6" class="w"/><rect x="6" y="28" width="88" height="14" rx="5" class="f"/><path class="o" d="M10 42h80v44H10z M6 28h88v14H6z M40 52h20"/><path class="bp" d="M20 28c6-8 54-8 60 0z"/><path class="o" d="M20 28c6-8 54-8 60 0"/>'+clock(104,20)),
+ slice:V(board+[0,1,2,3,4].map(i=>`<rect x="${12+i*14}" y="${46+i*2}" width="10" height="24" rx="3" class="pk"/><path class="bk" d="M${12+i*14} ${49+i*2}a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v2H${12+i*14}z"/><rect x="${12+i*14}" y="${46+i*2}" width="10" height="24" rx="3" class="o"/>`).join('')+knife),
+ glaze:V(board+'<rect x="10" y="44" width="80" height="26" rx="8" class="bk"/><path class="e" d="M16 50h68v8H16z" opacity=".75"/><g class="f">'+[22,36,50,64,78].map(x=>`<rect x="${x}" y="64" width="5" height="10" rx="2"/>`).join('')+'</g><rect x="10" y="44" width="80" height="26" rx="8" class="o"/><path class="wd" d="M84 40l24-28 6 5-24 28z"/><path class="o" d="M84 40l24-28 6 5-24 28z"/><path class="e" d="M78 38l8-4 6 6-6 8z"/>')};
+
+/* ---------- maths ---------- */
+const fT=d=>d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const fD=d=>d.toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'});
+const dur=m=>m>=60?`${Math.floor(m/60)} h${m%60?' '+Math.round(m%60)+' min':''}`:`${Math.round(m)} min`;
+const hr=h=>h<1?Math.round(h*60)+' min':(Math.round(h*2)/2)+' h';
+const g=x=>x>=10?Math.round(x):x.toFixed(1);
+let lastText='',C={},EV=[],cur=0;
+
+function calc(){
+  const m=meat(),ribs=m.k==='r',tp=TEMPS[S.temp],wd=WOOD.find(w=>w.id===S.wood)||WOOD[0],cl=COAL[K.coal],amb=WX[S.wx].t,rf=K.flow==='rf';
+  const wf=(amb<5?1.15:amb<12?1.08:1)*WIND[S.wind].f,tf=60/(S.temp-60);
+  const mid=ribs?m.hrs*tf*(S.wrap==='none'?1.1:1)*wf:m.hpk*S.kg*tf*WRAP[S.wrap].f*wf;
+  const lo=mid*.85,hi=mid*1.15;
+  const kgE=ribs?S.racks*m.rk:S.kg,feeds=ribs?S.racks*m.per:Math.max(1,Math.floor(S.kg*m.yield/.22));
+  const iv=Math.max(15,Math.round(60/(tp.rate*wf)/5)*5),splits=Math.ceil((hi+1)*60/iv);
+  const rub=RUB[m.rub].map(([n,p,d])=>[n,kgE*10*p,d]);
+  const M=6e4,H=36e5,B=new Date(S.eat).getTime();
+  const sliceT=B-(ribs||m.bird?10:20)*M,restT=sliceT-S.rest*H,on=restT-hi*H,light=on-(K.pre+20)*M;
+  C={m,S:{...S}};
+
+  const w=[];const lt=new Date(light);
+  if(lt.getHours()<6||lt.getHours()>=23)w.push(`That's a ${fT(lt)} fire.${S.temp<135&&m.temps.includes(135)?' 135°C would save a few hours,':''} or push dinner later.`);
+  if(S.rest>4&&K.hold==='bin')w.push('Long hold: a chilly bin drops below 60°C after about 4 h. Use the oven at 65–70°C.');
+  if(m.bird&&S.temp<160)w.push('Below about 160°C poultry skin goes rubbery. Crisp it on a hot grill at the end.');
+  if(S.wood==='manuka'&&(m.bird||m.rub==='pork'))w.push('Mānuka can overpower pork and poultry. Mix it with apple or cherry.');
+  if(m.id==='brisket'&&S.kg>7.5)w.push('Big packer: check it fits the main grate before you trim.');
+  if(ribs&&S.racks>4)w.push('More than 4 racks: use the upper rack or a rib rack.');
+  if(S.wx==='cold'||S.wind==='windy')w.push('Cold or windy: more wood. Turn the firebox intake away from the wind.');
+  if(S.wx==='warm')w.push('Warm day: the pit runs hot on less wood. Smaller splits.');
+  if(!rf)w.push('Traditional mode runs hot near the firebox. Rotate the meat end-for-end every couple of hours.');
+
+  /* ---------- steps ---------- */
+  const ev=[];const add=(t,o)=>ev.push({t:new Date(t),amts:[],...o});
+  const L=(t,o)=>add(t,{...o,body:o.list.join('. ')+'.'});
+  const rubA=rub.map(r=>[r[0].toLowerCase(),g(r[1])+' g']);
+  if(ribs)L(on-90*M,{k:'sn',dg:'rub',title:'Trim & season the ribs',amts:rubA,list:['Peel the membrane off the bone side',`Trim loose flaps${m.id==='beefribs'?' and the hard fat on top':''}`,'Thin binder of mustard or oil','Rub all over; let it sweat in'],tip:'Grip the membrane with a paper towel: it peels off in one go.'});
+  else L(on-12*H,{k:'sn',pre:1,dg:m.id==='brisket'?'trim':'rub',title:m.bird?'Spatchcock & dry brine':m.id==='brisket'?'Trim & dry brine':'Trim & season',amts:rubA,list:m.prep,tip:m.ptip||'Season from about 30 cm up for an even coat.'});
+  L(light,{k:'lt',dg:'chimney',title:'Light the chimney',min:20,amts:[[cl.n.toLowerCase(),cl.kg+' kg']],list:[`Fill the chimney: ${cl.n.toLowerCase()}, ${cl.d}`,'Light it with firelighters or newspaper','Open the firebox intake and the stack fully','Ready when the top coals are ashed over'],tip:'Skip lighter fluid: you will taste it.'});
+  L(on-K.pre*M,{k:'ph',dg:rf?'pitRF':'pitTR',title:'Build the fire & preheat',min:K.pre,amts:[['target',S.temp+'°C'],['splits','2']],list:['Tip the coals into the charcoal basket',`Lay 2 ${wd.n.toLowerCase()} splits on top`,`Bring the grate to ${S.temp}°C`,'Hold steady 15 min before the meat goes on'],
+    tip:[rf?'Reverse flow: stack on the firebox end, all 4 baffles in.':'Traditional: stack on the far end, baffles out.','The stack stays wide open the whole cook. Steer with the firebox intake only.']});
+  L(on,{k:'on',dg:'meaton',title:'Meat on',list:[ribs?'Bone-side down, a gap between racks':m.bird?'Skin-side up':m.id==='brisket'?'Fat-side down (shields it from the plate), point toward the far end':'Fat-side up','Straight from the fridge',...(ribs?[]:[`Leave-in probe into the thickest part${m.id==='brisket'?' of the flat':', off the bone'}`]),'Lid shut'],
+    tip:[rf?'The last few cm at each end run off-temp: keep the meat in the even middle zone and check both grate probes.':'Thick end toward the firebox, then turn it end-for-end later.','Cold meat takes on more smoke early.',...(m.id==='brisket'?['Fat up or down is a debate. Try both and note your rule in Tips & Log.']:[])]});
+  add(on+iv*M,{k:'fd',dg:'split',title:'Keep the fire fed',min:iv,tool:'fire',amts:[['splits',`~${splits}`],['every',iv+' min']],body:`One seasoned split about every ${iv} min, or when the temperature starts to dip. Aim for thin, almost invisible blue smoke.`,
+    tip:['Warm the next split on the firebox lid so it catches instantly.','Thick white smoke means a starved fire: open the intake or split smaller.','Shake the charcoal basket every couple of hours so ash doesn\u2019t choke the coals.']});
+  if(m.spritz&&K.spritz!=='none')add(on+(ribs?1.5:2)*H,{k:'sp',dg:'spritz',title:'Start spritzing',min:60,body:`Once the bark has set, mist the dry spots with ${SPR.find(s=>s.id===K.spritz).n.toLowerCase()} every 45–60 min until you wrap.`,tip:'Every lid lift costs about 10 minutes. Be quick.'});
+  if(S.wrap!=='none')add(on+mid*m.wrapF*H,{k:'wr',dg:'wrap',tool:'wrap',title:{paper:'Wrap in butcher paper',foil:'Wrap in foil',boat:'Into a foil boat'}[S.wrap],body:`Wrap at ${m.wrapAt}. ${{paper:'Two overlapping sheets, a light spritz, fold it tight like a parcel, seam-side down.',foil:`Two layers of heavy-duty foil, tight, with a splash of liquid${m.rub==='pork'?' (pork: butter, brown sugar, honey)':''}.`,boat:'Foil tray under the meat, top bark left open.'}[S.wrap]}`,tip:'The stall is evaporative cooling: wrapping pushes straight through it.'});
+  if(m.glaze)add(on+(mid-1)*H,{k:'gl',dg:'glaze',title:'Unwrap & sauce',min:60,body:'Unwrap, brush on a thin layer of sauce and give them the last hour unwrapped so the glaze sets.',tip:'A second thin coat after 30 min. Thin coats set; thick ones slide.'});
+  add(on+lo*H,{k:'pb',dg:'probe',tool:'probe',title:ribs?'Start checking':'Start probing',amts:[['pull at',m.pS]],body:`${m.pull}. Expected done ${fT(new Date(on+lo*H))}–${fT(new Date(on+hi*H))}.`,tip:m.exact?'Check every 10–15 min from here: it moves fast at the end.':'Feel beats the number: probe a few spots.'});
+  add(restT,{k:'rs',dg:'rest',title:'Pull & rest',min:Math.round(S.rest*60),body:S.rest>=1.5?`Keep it wrapped${S.wrap==='none'?' (wrap it now)':''} and hold it ${K.hold==='oven'?'in the oven at 65–70°C':'in a towel-lined chilly bin'}. Finished early? It just holds longer.`:`Rest it loosely tented with foil.${m.exact?' It climbs a few degrees.':''}`,tip:'Resting lets the juices settle back in. Above 60°C it stays safe.'});
+  add(sliceT,{k:'sl',dg:'slice',title:'Slice & serve',body:m.slice});
+  ev.sort((a,b)=>a.t-b.t);
+
+  /* ---------- render ---------- */
+  $('kgV').textContent=S.kg.toFixed(1)+' kg';$('racks').textContent=S.racks;$('restV').textContent=dur(S.rest*60);
+  $('startT').textContent=fT(lt);$('startD').textContent=fD(lt);
+  const st0=ev[0].t;$('startHint').textContent=`🔥 Light the fire ${fD(lt)} · ${fT(lt)}${ev[0].k==='sn'&&!ribs?` · prep ${fD(st0)} ${fT(st0)}`:''}`;$('startHint').classList.toggle('late',st0<new Date());
+  $('badge').textContent=`${FLOW[K.flow].n} · ${S.temp}°C (${tp.F}°F)`;
+  const shown=Math.min(splits,20);
+  $('lgs').innerHTML=Array.from({length:shown},(_,i)=>`<span class="lg" style="animation-delay:${i*30}ms"></span>`).join('')+`<span class="more">${splits>shown?'+'+(splits-shown)+' · ':''}~${splits} splits</span>`;
+  const row=(n,v,d)=>`<tr><td><span class="n">${esc(n)}</span>${d?`<span class="d">${esc(d)}</span>`:''}</td><td class="g">${esc(v)}</td></tr>`;
+  $('ing').innerHTML=`<tr><th colspan="2">Timeline</th></tr>`+row('Meat on',fT(new Date(on)),fD(new Date(on)))+row('Cook time',`${hr(lo)}–${hr(hi)}`,'planned on the slow end')+row('Pull at',m.pS,m.pD)+row('Rest / hold',dur(S.rest*60),'')+
+   `<tr><th colspan="2">Rub · ${ribs?S.racks+' rack'+(S.racks>1?'s':'')+' (~'+kgE.toFixed(1)+' kg)':S.kg.toFixed(1)+' kg'}</th></tr>`+rub.map(r=>row(r[0],g(r[1])+' g',r[2])).join('')+
+   `<tr><th colspan="2">Fire</th></tr>`+row('Starter charcoal',cl.kg+' kg',`${cl.n.toLowerCase()}, ${cl.d}`)+row(`${wd.n} splits`,`~${splits}`,`one every ~${iv} min · ~${Math.round(splits*.6)} kg`);
+  $('totL').textContent=`Eat ${fD(new Date(B))} · ${fT(new Date(B))}`;$('tot').textContent=`feeds ~${feeds}`;
+  $('warns').innerHTML=w.map(x=>`<li>${esc(x)}</li>`).join('')+(st0<new Date()?'<li>The first step is already in the past. Pick a later eating time.</li>':'');
+  EV=ev;cur=Math.min(cur,ev.length-1);deck(0);
+  $('ovenTips').innerHTML=`<h3>Longhorn quick reference</h3><ul>${[rf?'Reverse flow: heat runs under the baffles to the far end and rolls back over the meat to the stack on the firebox end.':'Traditional: firebox heat crosses the meat to the far stack. Hot near the firebox: good for searing.','Stack always wide open. Steer with the intake and the size of the fire.','Trust the grate probes over the lid thermometer.','Gaskets hold heat between splits: smaller splits, more often.','Upper rack for overflow: ribs, sides, a second cook.','Seasoned hardwood only. Never pine, macrocarpa or treated timber.'].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${ev.some(x=>x.tip)?`<h3>Step tips</h3><ul>${ev.filter(x=>x.tip).flatMap(x=>[].concat(x.tip).map(t=>`<li><b>${esc(x.title)}:</b> ${esc(t)}</li>`)).join('')}</ul>`:''}`;
+  $('nMeat').textContent=m.n.toLowerCase();$('noteMeat').value=NOTES[m.id]||'';$('notePit').value=NOTES.pit||'';
+  $('mkSum').textContent=`${ribs?S.racks+' × ':S.kg.toFixed(1)+' kg '}${m.n} · ${S.temp}°C · ${FLOW[K.flow].n}`;
+  lastText=`ANTOUN'S SMOKEHOUSE: ${$('mkSum').textContent}\n${WRAP[S.wrap].n} · ${wd.n} · cook ${hr(lo)}–${hr(hi)} · pull at ${m.pS} · rest ${dur(S.rest*60)} · feeds ~${feeds}\n\nRUB:\n`+rub.map(r=>`- ${r[0]}: ${g(r[1])} g`).join('\n')+`\n\nFIRE: ${cl.kg} kg ${cl.n.toLowerCase()}, ~${splits} splits (one every ~${iv} min)\n\nSTEPS:\n`+ev.map((e,i)=>`${i+1}. ${fD(e.t)} ${fT(e.t)} — ${e.title}\n   ${e.body}`).join('\n')+(NOTES[m.id]?`\n\nMY RULES (${m.n}):\n${NOTES[m.id]}`:'')+(NOTES.pit?`\n\nMY LONGHORN RULES:\n${NOTES.pit}`:'');
+  save();nowPanel();
+}
+
+function card(e,i){const dn=isDone(e.k);return `<article class="sc${e.pre?' pre':''}${dn?' done':''}"><div class="dgw">${DG[e.dg]}</div><div class="scc"><div class="scb">
+    <div class="prog"><i style="width:${(i+1)/EV.length*100}%"></i></div>
+    <div class="when"><b>${i+1}<small>/${EV.length}</small></b>${fD(e.t)} · ${fT(e.t)}${e.min?` · ${dur(e.min)}`:''}</div>
+    <h3>${esc(e.title)}</h3>${e.tip?`<div class="tipbox" hidden>${[].concat(e.tip).map(t=>`<div>💡 ${esc(t)}</div>`).join('')}</div>`:''}${e.list?`<ul class="ck">${e.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p>${esc(e.body)}</p>`}
+    ${e.amts.length?`<div class="amts">${e.amts.map(a=>`<span><b>${esc(a[1])}</b>${esc(a[0])}</span>`).join('')}</div>`:''}
+    ${e.tool==='fire'?`<div class="tool"><label>Grate now <input type="number" id="tFire" inputmode="numeric" placeholder="${C.S.temp}"> °C</label><output id="oFire"></output></div>`:''}
+    ${e.tool==='wrap'?`<div class="tool"><label>Internal now <input type="number" id="tWrap" inputmode="numeric" placeholder="70"> °C</label><output id="oWrap"></output></div>`:''}
+    ${e.tool==='probe'?`<div class="tool"><label>${C.m.bird?'Breast':'Internal'} now <input type="number" id="tProbe" inputmode="numeric" placeholder="${C.m.pullT}"> °C</label><output id="oProbe"></output></div>`:''}
+    </div><div class="sca">
+    ${e.min?`<div class="tmr"><button type="button" class="btn" data-tm="${e.k}" data-min="${e.min}">Start ${dur(e.min)} timer</button><span data-tk="${e.k}"></span></div>`:''}
+    <div class="acts">${e.tip?`<button type="button" class="btn ghost tipb" data-tipb aria-label="Show tip" aria-expanded="false">💡</button>`:''}<button type="button" class="btn ${dn?'dn':'ghost'}" data-done="${e.k}">${dn?'✓ Done':'Mark done ✓'}</button></div></div>
+    <button type="button" class="link" id="showAll">See all steps</button>
+  </div></article>`}
+function fitCard(){const r=document.documentElement.style,d=$('deck'),nx=$('next');
+  if(!d||!nx||innerWidth>900||$('vMake').hidden){r.removeProperty('--availH');return}
+  const lim=Math.min(nx.getBoundingClientRect().top,document.querySelector('#vMake .allbar').getBoundingClientRect().top);
+  r.setProperty('--availH',Math.max(200,Math.floor(lim-d.getBoundingClientRect().top-10))+'px')}
+function deck(dir){setTimeout(()=>{nowPanel();fitCard()},0);
+  const e=EV[cur];$('deck').innerHTML=card(e,cur);
+  const c=$('deck').firstElementChild;if(dir)c.classList.add(dir>0?'fn':'fp');
+  $('prev').disabled=cur===0;$('next').disabled=cur===EV.length-1;
+  $('all').innerHTML=EV.map((x,i)=>`<button type="button" class="ov${i===cur?' cur':''}${isDone(x.k)?' dn':''}" data-go="${i}"><b>${isDone(x.k)?'✓':i+1}</b><span>${esc(x.title)}<small>${fD(x.t)} · ${fT(x.t)}</small></span><em data-tk2="${x.k}"></em></button>`).join('');
+  tools();paintTimers();fitCard();
+}
+const go=i=>{if(i<0||i>=EV.length||i===cur)return;const d=i>cur?1:-1;cur=i;deck(d)};
+function tools(){
+  const f=$('tFire');if(f){const d=f.value===''?null:Number(f.value)-C.S.temp;$('oFire').textContent=d===null?'':d<-15?'Too cold: intake fully open and a split on now.':d<-5?'A bit low: add a split, open the intake a touch.':d<=10?'In the zone. Leave it alone.':'Running hot: close the intake partway and let it burn down. Stack stays open.'}
+  const w=$('tWrap');if(w){const t=w.value===''?null:Number(w.value);$('oWrap').textContent=t===null?'':t<64?'Not yet. The stall starts around 65–74°C.':t<=75?'Stall zone. If the bark doesn\u2019t smear when scratched, wrap now.':'Past the stall. Wrap now for juiciness, or ride it out for bark.'}
+  const p=$('tProbe');if(p){const t=p.value===''?null:Number(p.value),m=C.m,T=m.pullT;$('oProbe').textContent=t===null?'':m.exact?(t>=T?`Pull it now.${m.bird?' Thigh should read 80°C+.':''}`:t>=T-3?'Almost: check again in 5 min.':'Keep going.'):(t<T-8?'Keep going.':t<T-2?'Close: start probing a few spots.':'Probe it. Like warm butter everywhere? Pull it.')}
+}
+
+/* ---------- timers ---------- */
+const TM={};let ac=null;try{Object.assign(TM,JSON.parse(localStorage.getItem('smTimers')||'{}'))}catch(e){}
+const saveTM=()=>{try{localStorage.setItem('smTimers',JSON.stringify(TM))}catch(e){}};
+const fmt=ms=>{const s=Math.ceil(ms/1000),hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;if(hh>=24){const d=Math.floor(hh/24);return `${d} day${d>1?'s':''} ${hh%24} h`}return(hh?hh+':'+pad(mm):mm)+':'+pad(ss)};
+const beep=()=>{if(!ac)return;try{[0,0.35,0.7].forEach(o=>{const os=ac.createOscillator(),gn=ac.createGain();os.frequency.value=880;gn.gain.setValueAtTime(0.2,ac.currentTime+o);gn.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+o+0.3);os.connect(gn).connect(ac.destination);os.start(ac.currentTime+o);os.stop(ac.currentTime+o+0.3)})}catch(e){}};
+function paintTimers(){
+  for(const b of document.querySelectorAll('[data-tm]')){const k=b.dataset.tm,t=TM[k],el=document.querySelector(`[data-tk="${k}"]`);
+    if(t&&!t.done){const left=t.end-Date.now();if(left<=0){t.done=true;saveTM();if(left>-5000)beep()}else{el.textContent=fmt(left);b.textContent='Stop';b.classList.add('on');continue}}
+    b.classList.remove('on');b.textContent=t&&t.done?'Restart timer':`Start ${dur(Number(b.dataset.min))} timer`;el.textContent=t&&t.done?'Done ✓':''}
+}
+function paintAll(){for(const el of document.querySelectorAll('[data-tk2]')){const t=TM[el.dataset.tk2];el.textContent=t?(t.done?'✓':fmt(Math.max(0,t.end-Date.now()))):''}}
+const VMAP={setup:'plan',make:'bake',cook:'bake',pit:'kitchen',tips:'journal',log:'journal'};
+function view(v,push){v=VMAP[v]||v;if(!['kitchen','plan','bake','journal'].includes(v))v='plan';const m=v==='bake';
+  $('vKitchen').hidden=v!=='kitchen';$('vSetup').hidden=v!=='plan';$('vMake').hidden=!m;$('vJournal').hidden=v!=='journal';document.body.classList.toggle('make',m);document.body.dataset.view=v;
+  if(m){const i=nowIdx();if(i>=0&&i!==cur){cur=i;deck(0)}}
+  for(const b of document.querySelectorAll('.views [data-v]'))b.classList.toggle('on',b.dataset.v===v);
+  if(push){try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}(document.body.scrollTo?document.body.scrollTo(0,0):document.body.scrollTop=0)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)view(b.dataset.v,true)});
+addEventListener('hashchange',()=>view(location.hash.slice(1)));
+let TH='dark';try{TH=localStorage.getItem('smTheme')||'dark'}catch(e){}
+const theme=t=>{TH=t;document.documentElement.dataset.theme=t;$('themeBtn').textContent=t==='dark'?'Light mode':'Dark mode';try{localStorage.setItem('smTheme',t)}catch(e){}};
+theme(TH);$('themeBtn').addEventListener('click',()=>theme(TH==='dark'?'light':'dark'));
+setInterval(()=>{paintTimers();paintAll();nowPanel()},500);
+$('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+const tog=on=>{$('all').classList.toggle('on',on);$('allBtn').textContent=on?'Hide all steps':'See all steps'};
+$('allBtn').addEventListener('click',()=>tog(!$('all').classList.contains('on')));
+$('all').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(Number(b.dataset.go));tog(false);$('deckw').scrollIntoView({block:'start'})}});
+let px0=null,swiped=false;
+$('deck').addEventListener('pointerdown',e=>{px0=e.clientX;swiped=false});
+$('deck').addEventListener('pointerup',e=>{if(px0===null)return;const dx=e.clientX-px0;px0=null;if(Math.abs(dx)>50){swiped=true;go(cur+(dx<0?1:-1))}});
+$('deck').addEventListener('click',e=>{if(swiped){swiped=false;return}
+  if(e.target.closest('#showAll')){tog(true);$('all').scrollIntoView({block:'nearest'});return}
+  if(e.target.closest('button,input,label,a,select,output,.tool'))return;
+  const rc=$('deck').getBoundingClientRect(),x=(e.clientX-rc.left)/rc.width;
+  if(x>0.66)go(cur+1);else if(x<0.33)go(cur-1);else{tog(true);$('all').scrollIntoView({block:'nearest'})}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!b)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(x){}
+  const k=b.dataset.tm;if(TM[k]&&!TM[k].done)delete TM[k];else TM[k]={end:Date.now()+Number(b.dataset.min)*6e4};saveTM();paintTimers()});
+
+/* ---------- inputs ---------- */
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset.k)return;const k=t.dataset.k;
+  if(Array.isArray(K[k])){const set=new Set(K[k]);t.checked?set.add(t.value):set.delete(t.value);if(set.size)K[k]=[...set]}
+  else K[k]=typeof KDEF[k]==='number'?Number(t.value):t.value;
+  K.setup=true;kitchen();planWoods();calc()});
+const num=['temp','kg','rest'];
+document.addEventListener('change',e=>{const t=e.target,k=t.name||t.id;if(t.dataset.k||!(k in S)||k==='racks')return;
+  S[k]=num.includes(k)?Number(t.value):t.value;
+  if(k==='meat'){const m=meat();S.temp=m.t;S.wrap=m.wrap;S.rest=m.rest[2];if(m.k==='w')S.kg=m.def;cur=0;meatUI()}
+  calc()});
+document.addEventListener('input',e=>{const t=e.target,k=t.id;
+  if(k==='kPre'){K.pre=Number(t.value);K.setup=true;$('kPreV').textContent=K.pre+' min';calc()}
+  else if(k==='kg'||k==='rest'){S[k]=Number(t.value);calc()}
+  else if(k==='tFire'||k==='tWrap'||k==='tProbe')tools();
+  else if(k==='noteMeat'||k==='notePit'){NOTES[k==='notePit'?'pit':S.meat]=t.value;try{localStorage.setItem('smNotes',JSON.stringify(NOTES))}catch(x){}}});
+document.addEventListener('focusout',e=>{if(e.target.id==='noteMeat'||e.target.id==='notePit')calc()});
+$('minus').addEventListener('click',()=>{S.racks=Math.max(1,S.racks-1);calc()});
+$('plus').addEventListener('click',()=>{S.racks=Math.min(8,S.racks+1);calc()});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastText);$('copy').textContent='Copied ✓'}catch(e){$('copy').textContent='Copy blocked by the browser'}setTimeout(()=>$('copy').textContent='Copy plan',2000)});
+
+/* ---------- Cook Day: done ticks, Now card, cook log ---------- */
+let DN={key:'',ks:[]};try{DN=JSON.parse(localStorage.getItem('smDone')||'null')||DN}catch(e){}
+const isDone=k=>DN.ks.includes(k);
+const setDone=(k,on)=>{DN.ks=DN.ks.filter(x=>x!==k);if(on)DN.ks.push(k);try{localStorage.setItem('smDone',JSON.stringify(DN))}catch(e){}};
+const nowIdx=()=>{const n=Date.now();let i=EV.findIndex(e=>e.t<=n&&!isDone(e.k));if(i<0)i=EV.findIndex(e=>e.t>n);return i};
+const rel=ms=>{const m=Math.max(0,Math.round(ms/6e4));if(m<60)return m+' min';const h=Math.floor(m/60);if(h<24)return `${h} h ${pad(m%60)} min`;const d=Math.floor(h/24);return `${d} day${d>1?'s':''}${h%24?' '+h%24+' h':''}`};
+let nowSig='';
+function nowPanel(){
+  if(!EV.length||!$('now'))return;
+  const n=Date.now(),i=nowIdx(),e=EV[i],done=EV.filter(x=>isDone(x.k)).length,pct=Math.round(done/EV.length*100);
+  $('now').hidden=!!e&&i===0&&e.t>n&&cur!==0;
+  let h;
+  if(!e){h=`<span class="tag">All done</span><h3>Dig in! 🔥</h3><p>Every step is ticked off. Rate it in Tips &amp; Log.</p>`}
+  else if(e.t>n){const first=i===0;h=`<span class="tag">${first?'Starts in':'Up next in'}</span><div class="cd">${rel(e.t-n)}</div><h3>${esc(e.title)}</h3><p>${fD(e.t)} · ${fT(e.t)}${e.min?' · '+dur(e.min):''}</p>`}
+  else{const late=n-e.t>15*6e4;const nx=EV.slice(i+1).find(x=>!isDone(x.k));
+    $('now').dataset.open=i;h=`<span class="tag">${late?'Due '+rel(n-e.t)+' ago':'Do this now'}</span><h3>${esc(e.title)}</h3><p>${e.amts.length?e.amts.map(a=>a[1]+' '+a[0]).join(' · '):fD(e.t)+' · '+fT(e.t)}</p>
+    ${nx?`<div class="nx">Then: <b>${esc(nx.title)}</b> at ${fT(nx.t)} ${nx.t>n?'('+rel(nx.t-n)+')':''}</div>`:''}`}
+  const ts=$('tabStart');ts.className=e&&e.t<=n?'live':'';ts.textContent=!e?'✓ done':e.t<=n?'● Now':(e.t-n<864e5?'':fD(e.t).split(' ')[0]+' ')+fT(e.t);
+  $('resetDone').hidden=!done;$('icsBtn').hidden=!EV.some(x=>CAL.includes(x.k)&&x.t.getTime()>n);
+  h+=`<div class="pbar"><i style="width:${pct}%"></i></div>`;
+  const sig=h.replace(/<div class="cd">.*?<\/div>/,'');
+  if(!e||e.t>n)delete $('now').dataset.open;
+  if(sig!==nowSig||!e||e.t>n){$('now').innerHTML=h;nowSig=sig}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-done]');if(b){const k=b.dataset.done,on=!isDone(k);setDone(k,on);
+    const j=EV.findIndex(x=>x.k===k);if(on&&j===cur&&cur<EV.length-1){cur++;deck(1)}else deck(0);nowSig='';nowPanel();return}
+  const o=e.target.closest('[data-open]');if(o){go(Number(o.dataset.open));$('deckw').scrollIntoView({block:'start',behavior:'smooth'})}});
+
+let LOG=[],star=0;try{LOG=JSON.parse(localStorage.getItem('smLog')||'[]')}catch(e){}
+const stars=()=>{$('stars').innerHTML=[1,2,3,4,5].map(n=>`<label class="chip"><input type="radio" name="star" value="${n}" ${star===n?'checked':''}><span>${'★'.repeat(n)}</span></label>`).join('')};
+const logList=()=>{$('logList').innerHTML=LOG.length?LOG.map((x,i)=>`<div class="le"><b>${'★'.repeat(x.stars)}${'☆'.repeat(5-x.stars)}</b><span>${esc(x.sum)}<small>${esc(x.date)}${x.note?' · '+esc(x.note):''}</small></span><button type="button" class="btn ghost" data-reuse="${i}">Reuse plan</button></div>`).join(''):''};
+document.addEventListener('change',e=>{if(e.target.name==='star')star=Number(e.target.value)});
+$('logSave').addEventListener('click',()=>{if(!star){$('logSave').textContent='Pick a star rating first';setTimeout(()=>$('logSave').textContent='Save to cook log',1800);return}
+  LOG.unshift({date:fD(new Date(S.eat)),sum:$('mkSum').textContent,stars:star,note:$('logNote').value.trim(),S:{...S}});LOG=LOG.slice(0,30);
+  try{localStorage.setItem('smLog',JSON.stringify(LOG))}catch(e){}star=0;$('logNote').value='';stars();logList();$('logSave').textContent='Saved ✓';setTimeout(()=>$('logSave').textContent='Save to cook log',1800)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-reuse]');if(!b)return;const x=LOG[Number(b.dataset.reuse)].S;
+  S={...DEF,...x,eat:local(later),wx:autoWx};cur=0;chips('meat',MEAT);chips('wx',opts(WX));chips('wind',opts(WIND));planWoods();meatUI();calc();view('plan',true)});
+let rArm=null;$('resetDone').addEventListener('click',()=>{const b=$('resetDone');
+  if(!rArm){b.textContent='Reset?';rArm=setTimeout(()=>{rArm=null;b.textContent='↺'},3000);return}
+  clearTimeout(rArm);rArm=null;b.textContent='↺';DN={key:'',ks:[]};try{localStorage.setItem('smDone',JSON.stringify(DN))}catch(e){}
+  cur=0;deck(0);nowSig='';nowPanel()});
+/* ---------- Calendar export: the night-before prep and lighting the fire ---------- */
+const CAL=['sn','lt'];
+function ics(){
+  const z=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  const tx=v=>String(v).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+  const enc=new TextEncoder(),fold=l=>{const o=[];let cur='',b=0;for(const ch of l){const n=enc.encode(ch).length;if(b+n>(o.length?73:75)){o.push(cur);cur=' ';b=1}cur+=ch;b+=n}o.push(cur);return o.join('\r\n')};
+  const n=Date.now(),stamp=z(new Date()),sum=$('mkSum').textContent;
+  const evs=EV.filter(e=>CAL.includes(e.k)&&!isDone(e.k)&&e.t.getTime()>n-5*6e4);
+  const L=['BEGIN:VCALENDAR','VERSION:2.0',"PRODID:-//Antoun's Smokehouse//Low and Slow//EN",'CALSCALE:GREGORIAN','METHOD:PUBLISH',"X-WR-CALNAME:Antoun's Smokehouse"];
+  for(const e of evs){
+    const end=new Date(e.t.getTime()+Math.max(e.min||0,10)*6e4);
+    const amts=e.amts.map(a=>a[1]+' '+a[0]).join(' · ');
+    L.push('BEGIN:VEVENT','UID:'+e.k+'-'+z(e.t)+'@antouns-smokehouse','DTSTAMP:'+stamp,'DTSTART:'+z(e.t),'DTEND:'+z(end),
+      fold('SUMMARY:'+tx('🔥 '+e.title)),fold('DESCRIPTION:'+tx((amts?amts+'\n\n':'')+e.body+'\n\n'+sum)),
+      'BEGIN:VALARM','ACTION:DISPLAY',fold('DESCRIPTION:'+tx('🔥 '+e.title)),'TRIGGER:PT0M','END:VALARM','END:VEVENT');
+  }
+  L.push('END:VCALENDAR');
+  return {text:L.join('\r\n')+'\r\n',count:evs.length};
+}
+$('icsBtn').addEventListener('click',()=>{const b=$('icsBtn'),{text,count}=ics();
+  if(!count){b.textContent='Already past';setTimeout(()=>b.textContent='📅 Add to Calendar',2000);return}
+  const url=URL.createObjectURL(new Blob([text],{type:'text/calendar;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='antouns-smokehouse.ics';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  b.textContent='📅 Sent to Calendar';setTimeout(()=>b.textContent='📅 Add to Calendar',3000)});
+window.__ics=ics;
+/* ---------- What's new splash ----------
+   RELEASE CHECKLIST: bump APP_VERSION here (1.0 → 1.1 …) AND VERSION in sw.js to 'v' + the same value,
+   then add an entry at the TOP of RELEASES. Keep notes short: [emoji, one line]. */
+const APP_VERSION='1.0';
+const RELEASES=[
+ {v:'1.0',date:'30 Nov 2026',title:'Fire it up',notes:[
+  ['🔥','Plans every cook back from when you want to eat'],
+  ['🥩','Brisket, pork shoulder, ribs, chicken, turkey and lamb'],
+  ['🪵','Rub amounts, starter charcoal and how many splits'],
+  ['🌡️','Fire, wrap and probe helpers on the step cards'],
+  ['📝','Your own rules per cut, plus a cook log']]}
+];
+function splash(nOpen){
+  nOpen=Math.max(1,Math.min(nOpen||1,RELEASES.length));const top=RELEASES[0];
+  const notes=(x,d)=>`<ul>${x.notes.map((n,i)=>`<li style="animation-delay:${d+i*60}ms"><i>${n[0]}</i><span>${esc(n[1])}</span></li>`).join('')}</ul>`;
+  const el=document.createElement('div');el.className='splash';el.setAttribute('role','dialog');el.setAttribute('aria-label',"What's new");
+  el.innerHTML=`<div class="sp">${document.querySelector('header .logo').outerHTML}<span class="ver">What's new · Version ${esc(top.v)}</span><h2>${esc(top.title)}</h2>
+    ${RELEASES.map((r,i)=>`<details class="rel"${i<nOpen?' open':''}><summary><b>Version ${esc(r.v)}</b><span>${esc(r.title)}</span><small>${esc(r.date)}</small></summary>${notes(r,120)}</details>`).join('')}
+    <button type="button" class="btn">Light it up 🔥</button></div>`;
+  el.querySelector('.btn').addEventListener('click',()=>el.remove());document.body.appendChild(el);el.querySelector('.btn').focus({preventScroll:true});
+}
+$('verLink').textContent=`What's new · Version ${APP_VERSION}`;$('verLink').addEventListener('click',()=>splash(1));
+(()=>{let seen=null,used=false;try{seen=localStorage.getItem('smSeen');used=['smPlan','smPit'].some(k=>localStorage.getItem(k))}catch(e){}
+  try{localStorage.setItem('smSeen',APP_VERSION)}catch(e){}
+  if(seen===APP_VERSION||(!seen&&!used))return;
+  const i=RELEASES.findIndex(r=>r.v===seen);splash(i<0?RELEASES.length:i)})();
+const dockFit=()=>{const v=document.querySelector('.views'),fixed=getComputedStyle(v).position==='fixed';
+  document.documentElement.style.setProperty('--tabH',(fixed?v.offsetHeight:0)+'px')};
+addEventListener('resize',()=>{dockFit();fitCard()});addEventListener('orientationchange',()=>{dockFit();setTimeout(fitCard,300)});setTimeout(()=>{dockFit();fitCard()},0);
+try{const fro=new ResizeObserver(()=>fitCard());fro.observe($('now'));fro.observe(document.querySelector('.views'))}catch(e){}
+document.addEventListener('click',e=>{if(e.target.closest('[data-v]'))setTimeout(fitCard,50)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tipb]');if(!b)return;const box=b.closest('.sc').querySelector('.tipbox');if(!box)return;
+  box.hidden=!box.hidden;b.setAttribute('aria-expanded',String(!box.hidden));b.classList.toggle('on',!box.hidden);if(!box.hidden)box.scrollIntoView({block:'nearest'})});
+stars();logList();
+calc();
+const midCook=DN.ks.length>0&&!stale;
+view(location.hash?location.hash.slice(1):midCook?'bake':(K.setup?'plan':'kitchen'));
+}
+</script>
+<script>
+if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();r.addEventListener('updatefound',()=>{const n=r.installing;n&&n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller){const t=document.createElement('button');t.className='btn go';t.textContent='New version ready: tap to update';t.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:20';t.onclick=()=>{t.textContent='Updating…';(r.waiting||n).postMessage('skip')};document.body.appendChild(t)}})})}).catch(()=>{})})}
+</script>
+</body>
+</html>
