@@ -290,6 +290,7 @@ body{height:100%;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scr
 .ing td.g{font-size:22px;padding-left:10px}
 .pit{font-weight:600;margin:0 0 14px}.pit small{display:block;font-weight:500;color:var(--mute)}
 .rules textarea{min-height:90px}
+.wxr{font-size:18px!important;padding:0 6px!important;text-decoration:none!important;min-height:32px!important}
 .tb.ut{font-weight:700;padding:6px 10px}.tb+.tb{margin-left:0}
 .ms{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ms input{flex:1;min-width:10em;width:auto}
 #kMs.ok{color:var(--basil);font-weight:700}
@@ -336,6 +337,7 @@ img.dg.ph{display:block;border-radius:8px;object-fit:cover;aspect-ratio:3/4}
       <fieldset><legend>Temperature</legend><div class="chips" id="kUnit"></div></fieldset>
       <fieldset><label class="lab" for="kKey">MetService API key <small id="kMs"></small></label>
         <div class="ms"><input type="password" id="kKey" autocomplete="off" spellcheck="false" placeholder="Paste key"><a href="https://console.metoceanapi.com" target="_blank" rel="noopener">Get a free key</a></div></fieldset>
+      <fieldset><label class="lab" for="kCap">Monthly cap <small id="kUse"></small></label><input type="number" id="kCap" data-k="mscap" inputmode="numeric" min="0" step="50"></fieldset>
     </section>
     <section class="panel"><h2 class="kh">🧰 Habits</h2>
       <fieldset><legend>Spritz</legend><div class="chips" id="kSpritz"></div></fieldset>
@@ -442,7 +444,7 @@ const local=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${
 const later=new Date();later.setDate(later.getDate()+2);later.setHours(18,0,0,0);
 const mo=new Date().getMonth()+1,autoWx=[12,1,2].includes(mo)?'warm':[6,7,8].includes(mo)?'cold':'mild'; // NZ seasons
 const DEF={wxAuto:true,meat:'brisket',kg:4,racks:2,temp:120,wrap:'paper',rest:6,sides:[],wood:'oak',wx:autoWx,wind:'calm',eat:local(later)};
-const KDEF={unit:'C',mskey:'',flow:'rf',coal:'brq',woods:['oak','apple','manuka'],spritz:'acv',hold:'oven',pre:60,setup:false};
+const KDEF={unit:'C',mskey:'',mscap:500,flow:'rf',coal:'brq',woods:['oak','apple','manuka'],spritz:'acv',hold:'oven',pre:60,setup:false};
 let S={...DEF},K={...KDEF};
 try{const j=JSON.parse(localStorage.getItem('smPit')||'null');if(j)K={...KDEF,...j}}catch(e){}
 try{const j=JSON.parse(localStorage.getItem('smPlan')||'null');if(j)S={...DEF,...j}}catch(e){}
@@ -452,8 +454,13 @@ K.woods=(Array.isArray(K.woods)?K.woods:[]).filter(id=>WOOD.some(w=>w.id===id));
 const stale=new Date(S.eat).getTime()<Date.now()-12*36e5;
 if(stale){S.eat=local(later);S.wx=autoWx;S.wxAuto=true}
 const save=()=>{try{localStorage.setItem('smPlan',JSON.stringify(S));localStorage.setItem('smPit',JSON.stringify(K))}catch(e){}};
-let WXD=null,wxAt=0,wxBusy=false,msErr='';
-try{const c=JSON.parse(localStorage.getItem('smWx')||'null');if(c&&Date.now()-c.at<60*6e4&&c.d&&c.d.key===(K.mskey?'ms':'om')){WXD=c.d;wxAt=c.at}}catch(e){}
+let MSD=null,MSAT=0,OMD=null,OMAT=0,msBusy=false,omBusy=false,msErr='';
+const ld=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},st=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+{const a=ld('smWxMs');if(a&&a.d){MSD=a.d;MSAT=a.at}const b=ld('smWxOm');if(b&&b.d){OMD=b.d;OMAT=b.at}}
+let MSU=ld('smMsUse')||{m:'',u:0};
+const ym=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)},msUsed=()=>MSU.m===ym()?MSU.u:0;
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<2?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+const msAdd=n=>{MSU={m:ym(),u:msUsed()+n};st('smMsUse',MSU)};
 let NOTES={};try{NOTES=JSON.parse(localStorage.getItem('smNotes')||'{}')||{}}catch(e){}
 const meat=()=>MEAT.find(m=>m.id===S.meat);
 
@@ -472,7 +479,8 @@ planWoods();meatUI();
 
 /* ---------- My Pit ---------- */
 const kchips=(el,key,list,multi)=>{$(el).innerHTML=list.map(o=>`<label class="chip"><input type="${multi?'checkbox':'radio'}" name="k_${key}" data-k="${key}" value="${o.id}" ${multi?(K[key].includes(o.id)?'checked':''):(String(K[key])===String(o.id)?'checked':'')}><span>${esc(o.n)}</span></label>`).join('')};
-function kitchen(){kchips('kFlow','flow',opts(FLOW));kchips('kCoal','coal',opts(COAL));kchips('kWoods','woods',WOOD,true);kchips('kSpritz','spritz',SPR);kchips('kHold','hold',opts(HOLD));kchips('kUnit','unit',[{id:'C',n:'°C'},{id:'F',n:'°F'}]);$('kKey').value=K.mskey||'';$('kMs').textContent=!K.mskey?'':msErr?'⚠️ '+msErr:WXD&&WXD.key==='ms'?'✓ connected':'';$('kMs').className=WXD&&WXD.key==='ms'&&!msErr?'ok':'';$('unitBtn').textContent=UN();$('unitBtn').setAttribute('aria-label',K.unit==='F'?'Switch to Celsius':'Switch to Fahrenheit');
+function kitchen(){kchips('kFlow','flow',opts(FLOW));kchips('kCoal','coal',opts(COAL));kchips('kWoods','woods',WOOD,true);kchips('kSpritz','spritz',SPR);kchips('kHold','hold',opts(HOLD));kchips('kUnit','unit',[{id:'C',n:'°C'},{id:'F',n:'°F'}]);$('kKey').value=K.mskey||'';$('kMs').textContent=!K.mskey?'':msErr?'⚠️ '+msErr:MSD?'✓ connected':'';$('kMs').className=K.mskey&&MSD&&!msErr?'ok':'';
+  $('kCap').value=K.mscap;$('kUse').textContent=`${msUsed()} units used this month${MSAT?' · updated '+ago(MSAT):''}`;$('unitBtn').textContent=UN();$('unitBtn').setAttribute('aria-label',K.unit==='F'?'Switch to Celsius':'Switch to Fahrenheit');
   $('kPre').value=K.pre;$('kPreV').textContent=K.pre+' min';$('kWelcome').hidden=K.setup}
 kitchen();
 
@@ -524,7 +532,7 @@ function calc(){
   const M=6e4,H=36e5,B=new Date(S.eat).getTime();
   const sliceT=B-(ribs||m.bird?10:20)*M,restT=sliceT-S.rest*H,on=restT-hi*H,light=on-(K.pre+30)*M;
   const early=new Date(light).getHours()<7&&S.wx!=='warm',coalKg=early?Math.round(cl.kg*3)/2:cl.kg;
-  C={m,S:{...S},windT:on-K.pre*M};
+  C={m,S:{...S},windT:on-K.pre*M,offT:restT};
 
   const w=[];const lt=new Date(light);
   if(lt.getHours()<6||lt.getHours()>=23)w.push(`That's a ${fT(lt)} fire.${S.temp<135&&m.temps.includes(135)?' 135°C (275°F) would save a few hours,':''} or push dinner later.`);
@@ -630,23 +638,34 @@ const CMP=['N','NE','E','SE','S','SW','W','NW'],cmp=d=>CMP[Math.round((((d%360)+
 const spdK=un=>{un=String(un||'').toLowerCase();return /knot|kt/.test(un)?1.852:/km/.test(un)?1:3.6};
 function msFetch(){const from=new Date();from.setUTCMinutes(0,0,0);
   return fetch('https://forecast-v2.metoceanapi.com/point/time',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':K.mskey},
-    body:JSON.stringify({points:[{lon:LOC.lon,lat:LOC.lat}],variables:['wind.speed.at-10m','wind.direction.at-10m','wind.speed.gust.at-10m','air.temperature.at-2m'],time:{from:from.toISOString().replace(/\.\d{3}Z$/,'Z'),interval:'1h',repeat:240}})})
-  .then(r=>{if(!r.ok)throw new Error(r.status===401||r.status===403?'key rejected':'error '+r.status);return r.json()})
-  .then(j=>{const V=j.variables,get=n=>V[n]||{data:[]},sp=get('wind.speed.at-10m'),gu=get('wind.speed.gust.at-10m'),di=get('wind.direction.at-10m'),at=get('air.temperature.at-2m');
-    const ks=spdK(sp.units),kg=spdK(gu.units||sp.units),kel=/kelvin|^k$/i.test(at.units||'');
-    const t=j.dimensions.time.data.map(x=>Date.parse(x)/1000);
-    return {key:'ms',src:'MetService',t,s:sp.data.map(v=>v==null?null:v*ks),g:gu.data.map(v=>v==null?null:v*kg),d:di.data,a:at.data.map(v=>v==null?null:(kel||v>150?v-273.15:v))}})}
+    body:JSON.stringify({points:[{lon:LOC.lon,lat:LOC.lat}],variables:['wind.speed.at-10m','wind.direction.at-10m','wind.speed.gust.at-10m'],time:{from:from.toISOString().replace(/\.\d{3}Z$/,'Z'),interval:'1h',repeat:240}})})
+  .then(r=>{if(!r.ok)throw new Error(r.status===401||r.status===403?'key rejected':'error '+r.status);msAdd(MS_UNITS);return r.json()})
+  .then(j=>{const V=j.variables,get=n=>V[n]||{data:[]},sp=get('wind.speed.at-10m'),gu=get('wind.speed.gust.at-10m'),di=get('wind.direction.at-10m');
+    const ks=spdK(sp.units),kg=spdK(gu.units||sp.units),t=j.dimensions.time.data.map(x=>Date.parse(x)/1000);
+    return {src:'MetService',t,s:sp.data.map(v=>v==null?null:v*ks),g:gu.data.map(v=>v==null?null:v*kg),d:di.data}})}
 function omFetch(){return fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LOC.lat}&longitude=${LOC.lon}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,temperature_2m&timeformat=unixtime&forecast_days=16&wind_speed_unit=kmh`)
-  .then(r=>r.ok?r.json():Promise.reject()).then(j=>{const h=j.hourly;return {key:'om',src:'Open-Meteo',t:h.time,s:h.wind_speed_10m,g:h.wind_gusts_10m,d:h.wind_direction_10m,a:h.temperature_2m}})}
-function wxGet(){if(wxBusy||Date.now()-wxAt<30*6e4)return;wxBusy=true;
-  (K.mskey?msFetch().then(d=>{msErr='';return d}):Promise.reject(null))
-   .catch(e=>{msErr=K.mskey?(e&&e.message||'unreachable'):'';return omFetch()})
-   .then(d=>{WXD=d;wxAt=Date.now();try{localStorage.setItem('smWx',JSON.stringify({at:wxAt,d}))}catch(x){}kitchen();windPaint()})
-   .catch(()=>{wxAt=Date.now()-25*6e4}).finally(()=>{wxBusy=false})}
-function windAt(t){const D=WXD;if(!D||!D.t||!D.t.length)return null;const ts=t/1000,nowS=Date.now()/1000;
-  const q=Math.max(ts,nowS);if(q>D.t[D.t.length-1]+3600)return null;
-  let i=0,b=1e12;D.t.forEach((x,j)=>{const d=Math.abs(x-q);if(d<b&&D.s[j]!=null){b=d;i=j}});
-  return {s:D.s[i],d:D.d[i],g:D.g[i]??D.s[i],a:D.a?D.a[i]:null,now:ts<=nowS+45*60,src:D.src}}
+  .then(r=>r.ok?r.json():Promise.reject()).then(j=>{const h=j.hourly;return {src:'Open-Meteo',t:h.time,s:h.wind_speed_10m,g:h.wind_gusts_10m,d:h.wind_direction_10m,a:h.temperature_2m}})}
+/* MetService costs units (requests × variables), so: 3 variables, only for a cook 0–10 days out that isn't finished,
+   only while the app is on screen on Cook Plan / Cook Day, refreshed less often the further away the cook is, and never past the monthly cap.
+   Open-Meteo is free: it gives the temperature and is the backup. */
+const MS_UNITS=3;
+function msEvery(){const n=Date.now(),t=C.windT;if(!t||n>C.offT)return null;const d=t-n;if(d>10*864e5)return null;return d>3*864e5?12*36e5:d>864e5?6*36e5:2*36e5}
+const msCapped=()=>msUsed()+MS_UNITS>K.mscap;
+function wxGet(force){if(document.visibilityState==='hidden')return;
+  const v=document.body.dataset.view,onView=v==='plan'||v==='bake',n=Date.now();
+  if(!omBusy&&(force?n-OMAT>2*6e4:onView&&n-OMAT>30*6e4)){omBusy=true;
+    omFetch().then(d=>{OMD=d;OMAT=Date.now();st('smWxOm',{at:OMAT,d})}).catch(()=>{OMAT=Date.now()-25*6e4}).finally(()=>{omBusy=false;windPaint()})}
+  const ev=msEvery();if(msBusy||!K.mskey||msCapped()||ev==null)return;
+  if(!(force?n-MSAT>2*6e4:onView&&n-MSAT>ev))return;
+  msBusy=true;msFetch().then(d=>{msErr='';MSD=d;MSAT=Date.now();st('smWxMs',{at:MSAT,d})})
+   .catch(e=>{msErr=e&&e.message||'unreachable';MSAT=Date.now()-ev+30*6e4})
+   .finally(()=>{msBusy=false;kitchen();windPaint()})}
+const pick=(D,q)=>{if(!D||!D.t||!D.t.length||q>D.t[D.t.length-1]+3600||q<D.t[0]-3*3600)return null;let i=null,b=1e12;D.t.forEach((x,j)=>{const d=Math.abs(x-q);if(d<b&&D.s[j]!=null){b=d;i=j}});return i};
+function windAt(t){const nowS=Date.now()/1000,q=Math.max(t/1000,nowS);
+  let D=K.mskey?MSD:null,i=pick(D,q);if(i==null){D=OMD;i=pick(D,q)}if(i==null)return null;
+  const j=pick(OMD,q);
+  return {s:D.s[i],d:D.d[i],g:D.g[i]??D.s[i],a:j!=null&&OMD.a?OMD.a[j]:null,now:t/1000<=nowS+45*60,src:D.src,at:D===MSD?MSAT:OMAT}}
+function wxWhy(w){if(!K.mskey||w.src==='MetService')return '';if(msErr)return ' (MetService '+esc(msErr)+')';if(msCapped())return ' (MetService cap reached)';if(msEvery()==null)return ' (MetService from 10 days out)';return ''}
 function windSvg(D,F){const pt=(b,r)=>[60+r*Math.sin(b*Math.PI/180),60-r*Math.cos(b*Math.PI/180)].map(v=>v.toFixed(1));
   const [ax,ay]=pt(D,54),[bx,by]=pt(D,36),[hx,hy]=pt(D,30),[l1x,l1y]=pt(D-14,40),[l2x,l2y]=pt(D+14,40);
   return `<svg class="dg" viewBox="0 0 120 120" role="img" aria-label="Wind from ${cmp(D)}, firebox end pointing ${cmp(F)}"><circle cx="60" cy="60" r="56" class="ring"/>
@@ -661,8 +680,10 @@ function windPaint(){wxGet();const t=C.windT,w=t?windAt(t):null;
   const els=document.querySelectorAll('[data-wind]');
   for(const el of els){if(!w){el.hidden=true;continue}el.hidden=false;
     const F=(w.d-45+360)%360,gust=w.g>=40,calm=w.s<6;
-    el.innerHTML=windSvg(w.d,F)+`<div><b>💨 ${w.now?'Wind now':'Wind at preheat'}: from ${cmp(w.d)} · ${Math.round(w.s)} km/h</b><span>Gusts ${Math.round(w.g)} km/h${w.a!=null?' · '+u(Math.round(w.a)+'°C'):''}</span><span>${LOC.n} · ${w.src}${msErr?' (MetService '+esc(msErr)+')':''}</span><span>${calm?'Light wind: any direction works.':`Point the firebox end <b style="display:inline">${cmp(F)}</b>`}</span>${gust?'<span class="gust">⚠️ Gusty: don’t smoke in this if you can avoid it.</span>':''}</div>`}}
+    el.innerHTML=windSvg(w.d,F)+`<div><b>💨 ${w.now?'Wind now':'Wind at preheat'}: from ${cmp(w.d)} · ${Math.round(w.s)} km/h</b><span>Gusts ${Math.round(w.g)} km/h${w.a!=null?' · '+u(Math.round(w.a)+'°C'):''}</span><span>${LOC.n} · ${w.src}${wxWhy(w)} · ${ago(w.at)} <button type="button" class="link sm wxr" data-wxr aria-label="Refresh forecast">↻</button></span><span>${calm?'Light wind: any direction works.':`Point the firebox end <b style="display:inline">${cmp(F)}</b>`}</span>${gust?'<span class="gust">⚠️ Gusty: don’t smoke in this if you can avoid it.</span>':''}</div>`}}
 setInterval(windPaint,10*6e4);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')windPaint()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wxr]');if(!b)return;b.textContent='…';wxGet(true);setTimeout(windPaint,4000)});
 
 /* ---------- timers ---------- */
 const TM={};let ac=null;try{Object.assign(TM,JSON.parse(localStorage.getItem('smTimers')||'{}'))}catch(e){}
@@ -679,6 +700,7 @@ const VMAP={setup:'plan',make:'bake',cook:'bake',pit:'kitchen',tips:'journal',lo
 function view(v,push){v=VMAP[v]||v;if(!['kitchen','plan','bake','journal'].includes(v))v='plan';const m=v==='bake';
   $('vKitchen').hidden=v!=='kitchen';$('vSetup').hidden=v!=='plan';$('vMake').hidden=!m;$('vJournal').hidden=v!=='journal';document.body.classList.toggle('make',m);document.body.dataset.view=v;
   if(m){const i=nowIdx();if(i>=0&&i!==cur){cur=i;deck(0)}}
+  setTimeout(windPaint,0);
   for(const b of document.querySelectorAll('.views [data-v]'))b.classList.toggle('on',b.dataset.v===v);
   if(push){try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}(document.body.scrollTo?document.body.scrollTo(0,0):document.body.scrollTop=0)}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)view(b.dataset.v,true)});
@@ -722,7 +744,7 @@ document.addEventListener('input',e=>{const t=e.target,k=t.id;
   else if(k==='kg'||k==='rest'){S[k]=Number(t.value);calc()}
   else if(k==='tFire'||k==='tWrap'||k==='tProbe')tools();
   else if(k==='noteMeat'||k==='notePit'){NOTES[k==='notePit'?'pit':S.meat]=t.value;try{localStorage.setItem('smNotes',JSON.stringify(NOTES))}catch(x){}}});
-document.addEventListener('change',e=>{if(e.target.id!=='kKey')return;K.mskey=e.target.value.trim();K.setup=true;save();WXD=null;wxAt=0;try{localStorage.removeItem('smWx')}catch(x){}windPaint()});
+document.addEventListener('change',e=>{if(e.target.id!=='kKey')return;K.mskey=e.target.value.trim();K.setup=true;save();MSD=null;MSAT=0;msErr='';try{localStorage.removeItem('smWxMs')}catch(x){}kitchen();wxGet(true)});
 document.addEventListener('focusout',e=>{if(e.target.id==='noteMeat'||e.target.id==='notePit')calc()});
 $('minus').addEventListener('click',()=>{S.racks=Math.max(1,S.racks-1);calc()});
 $('plus').addEventListener('click',()=>{S.racks=Math.min(8,S.racks+1);calc()});
@@ -798,8 +820,13 @@ window.__ics=ics;
 /* ---------- What's new splash ----------
    RELEASE CHECKLIST: bump APP_VERSION here (1.0 → 1.1 …) AND VERSION in sw.js to 'v' + the same value,
    then add an entry at the TOP of RELEASES. Keep notes short: [emoji, one line]. */
-const APP_VERSION='1.3';
+const APP_VERSION='1.4';
 const RELEASES=[
+ {v:'1.4',date:'30 Nov 2026',title:'Go easy on MetService',notes:[
+  ['🎯','MetService only checks for a cook in the next 10 days'],
+  ['⏱️','Every 12 h far out, 6 h close, 2 h on the day'],
+  ['📊','Units used this month and a cap in My Pit'],
+  ['↻','Refresh button on the wind card']]},
  {v:'1.3',date:'30 Nov 2026',title:'MetService & °F',notes:[
   ['🌦️','Wind and temperature from MetService (add your key in My Pit)'],
   ['🌡️','°C / °F switch in the header'],
