@@ -290,6 +290,14 @@ body{height:100%;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scr
 .ing td.g{font-size:22px;padding-left:10px}
 .pit{font-weight:600;margin:0 0 14px}.pit small{display:block;font-weight:500;color:var(--mute)}
 .rules textarea{min-height:90px}
+.dg text{font:700 10px "Work Sans",sans-serif;fill:var(--ink)}
+img.dg.ph{display:block;border-radius:8px;object-fit:cover;aspect-ratio:3/4}
+.wnd{display:flex;gap:12px;align-items:center}
+.wnd svg{width:104px;flex:none;height:auto}
+.wnd b{display:block;font-size:15px}.wnd span{display:block}.wnd .gust{color:#e33;font-weight:700}
+.wnd .wa{stroke:var(--basil);stroke-width:3.5;fill:none;stroke-linecap:round}.wnd .wh{fill:var(--basil)}
+.wnd .ring{fill:none;stroke:var(--line);stroke-width:1.5}
+.ticket .wnd{margin-top:14px}
 .rules h3+textarea{margin-top:6px}.rules textarea+h3{margin-top:14px}
 </style>
 </head>
@@ -340,6 +348,7 @@ body{height:100%;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scr
     <fieldset id="woodF"><legend>Wood <small><button type="button" class="link sm" data-v="kitchen">edit wood</button></small></legend><div class="chips" id="wood"></div></fieldset>
     <fieldset><legend>Outside today</legend><div class="chips" id="wx"></div></fieldset>
     <fieldset><legend>Wind</legend><div class="chips" id="wind"></div></fieldset>
+    <fieldset><legend>Sides</legend><div class="chips" id="sides"></div></fieldset>
   </form>
 
   <section class="ticket" aria-live="polite">
@@ -349,6 +358,7 @@ body{height:100%;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scr
     <table class="ing" id="ing"></table>
     <div class="tot"><span id="totL"></span><span id="tot"></span></div>
     <ul class="warns" id="warns"></ul>
+    <div class="tool wnd" data-wind hidden></div>
     <div class="acts"><button class="btn go" type="button" data-v="bake">Go to Cook Day →</button><button class="btn ghost" type="button" id="copy">Copy plan</button></div>
   </section>
 </main>
@@ -376,19 +386,24 @@ body{height:100%;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scr
 <script>
 {
 const MEAT=[
- {id:'brisket',n:'Brisket (packer)',k:'w',min:3,max:9,def:6,hpk:2.3,temps:[107,120,135],t:120,wraps:['paper','foil','boat','none'],wrap:'paper',wrapF:.55,wrapAt:'68–74°C, once the bark is set and doesn\u2019t smear',pull:'Probe tender: it slides into the flat like warm butter, usually 93–96°C',pS:'~95°C',pD:'probe tender in the flat',pullT:95,rest:[1,12,3],yield:.5,rub:'spg',spritz:1,
-  prep:['Trim the fat cap to about 6 mm','Round off thin edges so they don\u2019t burn','Salt all over, then pepper and garlic','Back in the fridge, uncovered, overnight'],ptip:'Trim it straight from the fridge (or after 30 min in the freezer): cold fat cuts cleanly.',slice:'Separate point and flat along the fat seam. Slice the flat against the grain, pencil-thick. Cube the point for burnt ends.'},
+ {id:'brisket',n:'Brisket (packer)',k:'w',min:3,max:9,def:4,hpk:2.8,temps:[107,120,135],t:120,wraps:['paper','foil','boat','none'],wrap:'paper',wrapF:.6,wrapT:85,wrapAt:'about 85°C (185°F): bark almost black, a finger pushes through the fat, and it has shrunk enough to show some fat',
+  wrapList:['Lay out a long sheet of paper (or a foil boat)','Brisket on it fat-side down','Pour the warm tallow or drippings over the top','Wrap it tight','Back on fat-side up, flat toward the firebox this time'],
+  wrapTip:['Wrapped at 74–79°C (165–175°F) before. 85°C (185°F) seems better.','Foil boat: prop it on a slight lean so surface juices drain and the crust firms up.'],
+  pull:'Done at 95°C (203°F) in the point and 96°C (205°F) in the flat, and probe tender',pS:'95–96°C',pD:'point 95 · flat 96 (203/205°F)',pullT:96,probeTip:'Probe the point and the flat separately.',rest:[1,12,6],yield:.5,rub:'spg',spritz:1,dg:'pointflat',ready:3,
+  restNote:'Leave it on the bench, still wrapped, until it drops to about 74°C (165°F). Then into the oven at 65°C to hold, 4–8 h.',restTip:'Restaurants put briskets on at 8–9 am, pull them late at night and hold them wrapped in a warmer for 10–11 h. A long hold is fine.',
+  prep:['Trim it nearly frozen: the fat comes off easily','Remove the hard fat; keep a good soft fat layer','Thin coat of mustard as a binder','Salt and pepper 50/50, then your favourite rub','Back in the fridge, uncovered, overnight'],
+  ptip:['Point is the thick end, flat is the thin end.','Buy a whole packer with a good fat layer and a flat that’s thick enough.','Skip the extra pepper if your rub already has it.'],slice:'Start slicing at the flat end, against the grain. When you reach the point, turn it 90° and keep going.'},
  {id:'butt',n:'Pork shoulder',k:'w',min:2,max:6,def:4,hpk:2.6,temps:[107,120,135],t:120,wraps:['foil','paper','boat','none'],wrap:'foil',wrapF:.55,wrapAt:'70–74°C, once the bark is deep mahogany',pull:'The bone wiggles free and the probe slides in everywhere, about 93–96°C',pS:'~95°C',pD:'bone wiggles free',pullT:95,rest:[1,6,1.5],yield:.55,rub:'pork',spritz:1,
   prep:['Trim loose flaps and hard fat; keep the fat cap','Pat dry, thin binder (mustard or oil)','All of the rub','Back in the fridge overnight'],slice:'Pull with forks or gloved hands. Twist out the bone, pick out fat pockets and toss with the wrap juices.'},
  {id:'spares',n:'Pork spare ribs',k:'r',rk:1.4,per:3,hrs:5,temps:[107,120,135],t:120,wraps:['foil','paper','none'],wrap:'foil',wrapF:.5,wrapAt:'about halfway, when the colour is right and the bark is set',pull:'Bend test: lift one end with tongs; it sags and the surface cracks. About 90–93°C between the bones',pS:'bend test',pD:'~90–93°C between bones',pullT:92,rest:[.25,1,.25],rub:'pork',spritz:1,glaze:1,slice:'Flip bone-side up and cut between the bones.'},
  {id:'backs',n:'Baby back ribs',k:'r',rk:.9,per:2,hrs:4.2,temps:[107,120,135],t:120,wraps:['foil','paper','none'],wrap:'foil',wrapF:.5,wrapAt:'about halfway, when the colour is right and the bark is set',pull:'Bend test: lift one end with tongs; it sags and the surface cracks. About 90–93°C between the bones',pS:'bend test',pD:'~90–93°C between bones',pullT:92,rest:[.25,1,.25],rub:'pork',spritz:1,glaze:1,slice:'Flip bone-side up and cut between the bones.'},
  {id:'beefribs',n:'Beef short ribs',k:'r',rk:2,per:3,hrs:8.5,temps:[120,135],t:120,wraps:['none','paper'],wrap:'none',wrapF:.6,wrapAt:'72–75°C, if the bark is dark enough',pull:'Probe tender between the bones, around 96–99°C',pS:'~97°C',pD:'probe tender',pullT:97,rest:[.5,2,1],rub:'spg',spritz:1,slice:'Slice between the bones: one bone feeds one hungry person.'},
- {id:'chicken',n:'Whole chicken',k:'w',min:1.2,max:2.5,def:1.8,hpk:1.1,temps:[135,160,175],t:160,wraps:['none'],wrap:'none',pull:'Breast 72°C and thigh 80°C or more. It rests up past the safe 74°C',pS:'72°C',pD:'breast · thigh 80°C+',pullT:72,exact:1,bird:1,rest:[.25,.75,.25],yield:.5,rub:'bird',spritz:0,
-  prep:['Spatchcock: cut out the backbone, press flat','Salt all over and under the skin','Uncovered in the fridge overnight so the skin dries'],ptip:'Dry skin is crisp skin: pat it dry again before it goes on.',slice:'Take off the legs and wings, then slice the breast across.'},
+ {id:'chicken',n:'Whole chicken',k:'w',min:1.2,max:2.5,def:1.8,hpk:1.1,temps:[107,135,160,175],t:107,two:1,wraps:['none'],wrap:'none',pull:'Thigh 80°C (175°F), probing the thigh, not against the bone. Breast 72°C or more',pS:'80°C thigh',pD:'175°F · breast 72°C+',pullT:80,probeAt:'Thigh',exact:1,bird:1,rest:[.25,.75,.25],yield:.5,rub:'chk',spritz:0,
+  prep:['Brine it overnight in the fridge','Next morning: out of the brine, pat it dry','Butterfly: cut out the backbone, press it flat','Herbs and rub all over and under the skin'],ptip:['Brining is what keeps it moist. Don’t skip it.','Use a fresh chicken, not frozen.'],probeTip:'At 74°C (165°F) the meat by the bone was still red. Go to 80°C (175°F) in the thigh.',slice:'Take off the legs and wings, then slice the breast across.'},
  {id:'turkey',n:'Turkey',k:'w',min:3,max:9,def:5,hpk:.95,temps:[135,160,175],t:160,wraps:['none'],wrap:'none',pull:'Breast 72°C and thigh 80°C or more. It rests up past the safe 74°C',pS:'72°C',pD:'breast · thigh 80°C+',pullT:72,exact:1,bird:1,rest:[.5,1.5,.75],yield:.5,rub:'bird',spritz:0,
   prep:['Spatchcock it','Salt all over and under the skin','Uncovered in the fridge overnight (up to 2 days)'],slice:'Take the breasts off whole and slice across; carve the thighs off the bone.'},
- {id:'lamb',n:'Lamb leg, pink',k:'w',min:1.5,max:3.5,def:2.5,hpk:1.35,temps:[107,120,135],t:120,wraps:['none'],wrap:'none',pull:'Medium-rare: pull at 57°C (62°C for medium). It climbs 2–3°C while resting',pS:'57°C',pD:'medium-rare',pullT:57,exact:1,rest:[.25,1,.5],yield:.55,rub:'lamb',spritz:0,
-  prep:['Trim the silverskin','Garlic slivers and rosemary into small slits, if you like','Rub all over','Fridge overnight'],slice:'Slice across the grain, carving parallel to the bone.'},
+ {id:'lamb',n:'Lamb leg, pink',k:'w',min:1.5,max:3.5,def:2.5,hpk:1.6,temps:[107,120,135],t:120,wraps:['none'],wrap:'none',pull:'Pull at 65°C (150°F). At 65°C there was still some red near the bone; go a few degrees higher for less pink. It climbs 2–3°C while resting',pS:'65°C',pD:'150°F · blushing pink',pullT:65,exact:1,flip:1,rest:[.25,1,.25],yield:.55,rub:'lamb',spritz:0,dg:'lambrub',
+  prep:['Trim the silverskin','Thin layer of mustard all over','Herb rub evenly over the whole leg','Fridge overnight'],ptip:['Fresh parsley, thyme and garlic in the rub works too.','Two pieces of fruitwood is plenty for lamb.'],slice:'Slice across the grain, carving parallel to the bone.'},
  {id:'lambp',n:'Lamb leg, pulled',k:'w',min:1.5,max:3.5,def:2.5,hpk:2.8,temps:[107,120,135],t:120,wraps:['foil','paper','none'],wrap:'foil',wrapF:.55,wrapAt:'70–74°C, once the bark has set',pull:'Probe tender and the bone pulls clean, about 92–95°C',pS:'~93°C',pD:'pulls apart',pullT:93,rest:[.5,3,1],yield:.5,rub:'lamb',spritz:1,
   prep:['Trim the silverskin','Rub all over','Fridge overnight'],slice:'Pull into chunks, discard the bone and gristle and toss with the wrap juices.'}];
 const TEMPS={107:{F:225,rate:1},120:{F:250,rate:1.3},135:{F:275,rate:1.6},160:{F:320,rate:2.2},175:{F:350,rate:2.6}};
@@ -396,6 +411,7 @@ const WRAP={paper:{n:'Butcher paper',f:.9},foil:{n:'Foil',f:.85},boat:{n:'Foil b
 const FLOW={rf:{n:'Reverse flow'},trad:{n:'Traditional offset'}};
 const WOOD=[{id:'oak',n:'Oak'},{id:'manuka',n:'M\u0101nuka'},{id:'apple',n:'Apple'},{id:'cherry',n:'Cherry'},{id:'hickory',n:'Hickory'},{id:'mix',n:'Oak + fruitwood'}];
 const COAL={brq:{n:'Briquettes',kg:2.5,d:'one full chimney'},lump:{n:'Lump',kg:1.5,d:'¾ of a chimney'}};
+const SIDES=[{id:'corn',n:'🌽 Corn'}];
 const SPR=[{id:'acv',n:'Cider vinegar + water'},{id:'juice',n:'Apple juice'},{id:'broth',n:'Beef broth'},{id:'water',n:'Water'},{id:'none',n:'No spritz'}];
 const HOLD={oven:{n:'Oven at 65–70°C'},bin:{n:'Chilly bin + towels'}};
 const WX={warm:{n:'☀️ Warm',t:24},mild:{n:'🌤️ Mild',t:15},cold:{n:'❄️ Cold',t:6}};
@@ -403,7 +419,8 @@ const WIND={calm:{n:'Calm',f:1},breezy:{n:'Breezy',f:1.05},windy:{n:'Windy',f:1.
 const RUB={spg:[['Kosher salt',1,'coarse'],['Black pepper',1,'coarse, 16 mesh'],['Garlic granules',.25,'']],
  pork:[['Kosher salt',.9,''],['Brown sugar',1.2,''],['Smoked paprika',.5,''],['Black pepper',.3,''],['Garlic granules',.2,'']],
  bird:[['Kosher salt',1.2,'the dry brine'],['Black pepper',.3,''],['Smoked paprika',.4,''],['Garlic granules',.3,'']],
- lamb:[['Kosher salt',1,''],['Black pepper',.5,''],['Garlic granules',.4,''],['Dried rosemary',.2,'or fresh, chopped']]};
+ chk:[['Black pepper',.3,''],['Smoked paprika',.4,''],['Garlic granules',.3,''],['Dried herbs',.3,'thyme, rosemary, oregano'],['Kosher salt',.2,'light: it’s brined']],
+ lamb:[['Yellow mustard',1.2,'binder, thin layer'],['Kosher salt',.6,''],['Black pepper',.2,''],['Brown sugar',.16,''],['Garlic granules',.12,'granulated, not powder'],['Dried thyme',.04,''],['Dried rosemary',.04,''],['Paprika',.04,'']]};
 const opts=o=>Object.entries(o).map(([id,v])=>({id,n:v.n}));
 const $=s=>document.getElementById(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -411,12 +428,13 @@ const pad=n=>String(n).padStart(2,'0');
 const local=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const later=new Date();later.setDate(later.getDate()+2);later.setHours(18,0,0,0);
 const mo=new Date().getMonth()+1,autoWx=[12,1,2].includes(mo)?'warm':[6,7,8].includes(mo)?'cold':'mild'; // NZ seasons
-const DEF={meat:'brisket',kg:6,racks:2,temp:120,wrap:'paper',rest:3,wood:'oak',wx:autoWx,wind:'calm',eat:local(later)};
+const DEF={meat:'brisket',kg:4,racks:2,temp:120,wrap:'paper',rest:6,sides:[],wood:'oak',wx:autoWx,wind:'calm',eat:local(later)};
 const KDEF={flow:'rf',coal:'brq',woods:['oak','apple','manuka'],spritz:'acv',hold:'oven',pre:60,setup:false};
 let S={...DEF},K={...KDEF};
 try{const j=JSON.parse(localStorage.getItem('smPit')||'null');if(j)K={...KDEF,...j}}catch(e){}
 try{const j=JSON.parse(localStorage.getItem('smPlan')||'null');if(j)S={...DEF,...j}}catch(e){}
 if(!MEAT.some(m=>m.id===S.meat))S={...DEF};
+if(!Array.isArray(S.sides))S.sides=[];
 K.woods=(Array.isArray(K.woods)?K.woods:[]).filter(id=>WOOD.some(w=>w.id===id));if(!K.woods.length)K.woods=[...KDEF.woods];
 const stale=new Date(S.eat).getTime()<Date.now()-12*36e5;
 if(stale){S.eat=local(later);S.wx=autoWx}
@@ -426,6 +444,7 @@ const meat=()=>MEAT.find(m=>m.id===S.meat);
 
 const chips=(key,list)=>{$(key).innerHTML=list.map(o=>`<label class="chip"><input type="radio" name="${key}" value="${o.id}" ${String(S[key])===String(o.id)?'checked':''}><span>${esc(o.n)}</span></label>`).join('')};
 chips('meat',MEAT);chips('wx',opts(WX));chips('wind',opts(WIND));
+const sideChips=()=>{$('sides').innerHTML=SIDES.map(o=>`<label class="chip"><input type="checkbox" name="sides" value="${o.id}" ${S.sides.includes(o.id)?'checked':''}><span>${esc(o.n)}</span></label>`).join('')};sideChips();
 const planWoods=()=>{if(!K.woods.includes(S.wood))S.wood=K.woods[0];chips('wood',WOOD.filter(w=>K.woods.includes(w.id)));$('woodF').hidden=K.woods.length<2};
 function meatUI(){const m=meat();
   if(!m.temps.includes(S.temp))S.temp=m.t;if(!m.wraps.includes(S.wrap))S.wrap=m.wrap;
@@ -463,6 +482,11 @@ const DG={
  probe:V(board+slab(10,42,76,28)+'<path class="o" d="M58 52L84 22"/><circle cx="94" cy="20" r="18" class="f"/><circle cx="94" cy="20" r="18" class="o"/><path class="o" d="M94 20l8-8"/><path class="e" d="M80 22a14 14 0 0 1 28 0" opacity=".35"/>'),
  rest:V('<rect x="10" y="38" width="80" height="48" rx="6" class="w"/><rect x="6" y="28" width="88" height="14" rx="5" class="f"/><path class="o" d="M10 42h80v44H10z M6 28h88v14H6z M40 52h20"/><path class="bp" d="M20 28c6-8 54-8 60 0z"/><path class="o" d="M20 28c6-8 54-8 60 0"/>'+clock(104,20)),
  slice:V(board+[0,1,2,3,4].map(i=>`<rect x="${12+i*14}" y="${46+i*2}" width="10" height="24" rx="3" class="pk"/><path class="bk" d="M${12+i*14} ${49+i*2}a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v2H${12+i*14}z"/><rect x="${12+i*14}" y="${46+i*2}" width="10" height="24" rx="3" class="o"/>`).join('')+knife),
+ ready:V('<rect x="26" y="10" width="64" height="80" rx="6" class="wd"/><rect x="32" y="18" width="52" height="66" rx="3" class="f"/><rect x="44" y="6" width="28" height="10" rx="3" class="m"/><path class="o" d="M26 10h64v80H26z M44 6h28v10H44z"/>'+[30,46,62].map(y=>`<path class="o" d="M38 ${y}l4 4 7-8 M56 ${y}h22"/>`).join('')+'<rect x="94" y="40" width="18" height="30" rx="4" class="k"/><rect x="97" y="44" width="12" height="8" rx="2" class="e"/><path class="o" d="M94 40h18v30H94z M103 70v20"/>'),
+ pointflat:V(board+'<path class="bp" d="M6 64Q6 50 22 48L66 42Q86 26 106 34Q118 42 114 60Q110 72 88 72L14 72Q6 72 6 64z"/><path class="pk" d="M10 66Q10 54 24 52L66 47Q86 33 104 39Q113 45 110 59Q106 68 88 68L16 68Q10 68 10 66z"/><path class="o" d="M6 64Q6 50 22 48L66 42Q86 26 106 34Q118 42 114 60Q110 72 88 72L14 72Q6 72 6 64z"/><path class="o" d="M68 40L62 72" stroke-dasharray="3 3"/><text x="14" y="66" style="font-size:15px">FLAT</text><text x="66" y="62" style="font-size:15px">POINT</text><text x="10" y="30" style="font-size:12px">thin</text><text x="80" y="22" style="font-size:12px">thick</text>'),
+ clean:V('<rect x="8" y="58" width="104" height="26" rx="6" class="m"/><path class="o" d="M8 58h104v26H8z"/>'+[20,34,48,62,76,90,104].map(x=>`<path class="o" d="M${x} 62v18"/>`).join('')+'<path class="wd" d="M34 14l50 30-6 9-50-30z"/><path class="o" d="M34 14l50 30-6 9-50-30z"/><path class="k" d="M74 38l22 13-8 14-22-13z"/><path class="o" d="M74 38l22 13-8 14-22-13z M80 62l-4 6 M88 66l-3 6 M70 58l-5 5"/>'),
+ corn:V('<path class="wd" d="M10 70Q40 30 92 22Q70 50 22 82z"/><path class="o" d="M10 70Q40 30 92 22Q70 50 22 82z"/><path class="y" d="M24 72Q48 44 100 34Q104 44 96 50Q70 66 30 80z"/><path class="o" d="M24 72Q48 44 100 34Q104 44 96 50Q70 66 30 80z"/><g class="yy">'+[[40,66],[50,60],[60,54],[70,49],[80,45],[90,41],[46,70],[56,64],[66,58],[76,53],[86,48]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.4"/>`).join('')+'</g><rect x="60" y="74" width="30" height="12" rx="4" class="f"/><path class="o" d="M60 74h30v12H60z"/>'+flames(100,92)),
+ lambrub:'<a href="img/lamb-rub.jpg" target="_blank" rel="noopener"><img class="dg ph" src="img/lamb-rub.jpg" alt="Lamb legs coated in the herb rub" loading="lazy"></a>',
  glaze:V(board+'<rect x="10" y="44" width="80" height="26" rx="8" class="bk"/><path class="e" d="M16 50h68v8H16z" opacity=".75"/><g class="f">'+[22,36,50,64,78].map(x=>`<rect x="${x}" y="64" width="5" height="10" rx="2"/>`).join('')+'</g><rect x="10" y="44" width="80" height="26" rx="8" class="o"/><path class="wd" d="M84 40l24-28 6 5-24 28z"/><path class="o" d="M84 40l24-28 6 5-24 28z"/><path class="e" d="M78 38l8-4 6 6-6 8z"/>')};
 
 /* ---------- maths ---------- */
@@ -476,23 +500,28 @@ let lastText='',C={},EV=[],cur=0;
 function calc(){
   const m=meat(),ribs=m.k==='r',tp=TEMPS[S.temp],wd=WOOD.find(w=>w.id===S.wood)||WOOD[0],cl=COAL[K.coal],amb=WX[S.wx].t,rf=K.flow==='rf';
   const wf=(amb<5?1.15:amb<12?1.08:1)*WIND[S.wind].f,tf=60/(S.temp-60);
-  const mid=ribs?m.hrs*tf*(S.wrap==='none'?1.1:1)*wf:m.hpk*S.kg*tf*WRAP[S.wrap].f*wf;
+  const two=m.two&&S.temp===107;
+  const mid=two?(m.hpk*S.kg+.6)*wf:ribs?m.hrs*tf*(S.wrap==='none'?1.1:1)*wf:m.hpk*S.kg*tf*WRAP[S.wrap].f*wf;
   const lo=mid*.85,hi=mid*1.15;
   const kgE=ribs?S.racks*m.rk:S.kg,feeds=ribs?S.racks*m.per:Math.max(1,Math.floor(S.kg*m.yield/.22));
   const iv=Math.max(15,Math.round(60/(tp.rate*wf)/5)*5),splits=Math.ceil((hi+1)*60/iv);
   const rub=RUB[m.rub].map(([n,p,d])=>[n,kgE*10*p,d]);
   const M=6e4,H=36e5,B=new Date(S.eat).getTime();
-  const sliceT=B-(ribs||m.bird?10:20)*M,restT=sliceT-S.rest*H,on=restT-hi*H,light=on-(K.pre+20)*M;
-  C={m,S:{...S}};
+  const sliceT=B-(ribs||m.bird?10:20)*M,restT=sliceT-S.rest*H,on=restT-hi*H,light=on-(K.pre+30)*M;
+  const early=new Date(light).getHours()<7&&S.wx!=='warm',coalKg=early?Math.round(cl.kg*3)/2:cl.kg;
+  C={m,S:{...S},windT:on-K.pre*M};
 
   const w=[];const lt=new Date(light);
   if(lt.getHours()<6||lt.getHours()>=23)w.push(`That's a ${fT(lt)} fire.${S.temp<135&&m.temps.includes(135)?' 135°C would save a few hours,':''} or push dinner later.`);
   if(S.rest>4&&K.hold==='bin')w.push('Long hold: a chilly bin drops below 60°C after about 4 h. Use the oven at 65–70°C.');
-  if(m.bird&&S.temp<160)w.push('Below about 160°C poultry skin goes rubbery. Crisp it on a hot grill at the end.');
+  if(m.bird&&S.temp<160&&!two)w.push('Below about 160°C poultry skin goes rubbery. Crisp it on a hot grill at the end.');
   if(S.wood==='manuka'&&(m.bird||m.rub==='pork'))w.push('Mānuka can overpower pork and poultry. Mix it with apple or cherry.');
   if(m.id==='brisket'&&S.kg>7.5)w.push('Big packer: check it fits the main grate before you trim.');
   if(ribs&&S.racks>4)w.push('More than 4 racks: use the upper rack or a rib rack.');
-  if(S.wx==='cold'||S.wind==='windy')w.push('Cold or windy: more wood. Turn the firebox intake away from the wind.');
+  if(S.wx==='cold'||S.wind==='windy')w.push('Cold or windy: more wood. Angle the firebox so the wind enters it diagonally, never the cook chamber first.');
+  if(S.wind==='windy')w.push('Gusty wind: don\u2019t smoke today if you can avoid it.');
+  if(early)w.push(`Early start in the cold: load extra charcoal (${coalKg} kg) so it reaches ${S.temp}°C quickly.`);
+  if(m.id==='brisket'&&[1,2,3,4,5].includes(lt.getDay()))w.push('Brisket is a long-weekend cook: fire up Saturday, eat Sunday.');
   if(S.wx==='warm')w.push('Warm day: the pit runs hot on less wood. Smaller splits.');
   if(!rf)w.push('Traditional mode runs hot near the firebox. Rotate the meat end-for-end every couple of hours.');
 
@@ -501,41 +530,51 @@ function calc(){
   const L=(t,o)=>add(t,{...o,body:o.list.join('. ')+'.'});
   const rubA=rub.map(r=>[r[0].toLowerCase(),g(r[1])+' g']);
   if(ribs)L(on-90*M,{k:'sn',dg:'rub',title:'Trim & season the ribs',amts:rubA,list:['Peel the membrane off the bone side',`Trim loose flaps${m.id==='beefribs'?' and the hard fat on top':''}`,'Thin binder of mustard or oil','Rub all over; let it sweat in'],tip:'Grip the membrane with a paper towel: it peels off in one go.'});
-  else L(on-12*H,{k:'sn',pre:1,dg:m.id==='brisket'?'trim':'rub',title:m.bird?'Spatchcock & dry brine':m.id==='brisket'?'Trim & dry brine':'Trim & season',amts:rubA,list:m.prep,tip:m.ptip||'Season from about 30 cm up for an even coat.'});
-  L(light,{k:'lt',dg:'chimney',title:'Light the chimney',min:20,amts:[[cl.n.toLowerCase(),cl.kg+' kg']],list:[`Fill the chimney: ${cl.n.toLowerCase()}, ${cl.d}`,'Light it with firelighters or newspaper','Open the firebox intake and the stack fully','Ready when the top coals are ashed over'],tip:'Skip lighter fluid: you will taste it.'});
-  L(on-K.pre*M,{k:'ph',dg:rf?'pitRF':'pitTR',title:'Build the fire & preheat',min:K.pre,amts:[['target',S.temp+'°C'],['splits','2']],list:['Tip the coals into the charcoal basket',`Lay 2 ${wd.n.toLowerCase()} splits on top`,`Bring the grate to ${S.temp}°C`,'Hold steady 15 min before the meat goes on'],
-    tip:[rf?'Reverse flow: stack on the firebox end, all 4 baffles in.':'Traditional: stack on the far end, baffles out.','The stack stays wide open the whole cook. Steer with the firebox intake only.']});
-  L(on,{k:'on',dg:'meaton',title:'Meat on',list:[ribs?'Bone-side down, a gap between racks':m.bird?'Skin-side up':m.id==='brisket'?'Fat-side down (shields it from the plate), point toward the far end':'Fat-side up','Straight from the fridge',...(ribs?[]:[`Leave-in probe into the thickest part${m.id==='brisket'?' of the flat':', off the bone'}`]),'Lid shut'],
-    tip:[rf?'The last few cm at each end run off-temp: keep the meat in the even middle zone and check both grate probes.':'Thick end toward the firebox, then turn it end-for-end later.','Cold meat takes on more smoke early.',...(m.id==='brisket'?['Fat up or down is a debate. Try both and note your rule in Tips & Log.']:[])]});
+  else L(on-12*H,{k:'sn',pre:1,dg:m.dg||'rub',title:m.id==='chicken'?'Brine & butterfly':m.bird?'Spatchcock & dry brine':m.id==='brisket'?'Trim & season':'Trim & season',amts:rubA,list:m.prep,tip:m.ptip||'Season from about 30 cm up for an even coat.'});
+  {const sn=ribs?on-90*M:on-12*H,rd=new Date(on-(m.ready||1)*864e5);rd.setHours(18,0,0,0);
+   L(Math.min(rd.getTime(),sn-60*M),{k:'gr',pre:1,dg:'ready',title:'Get ready',list:['Charge the Inkbird probe','Enough wood?','Enough charcoal?',...(m.id==='brisket'?['Brisket into the fridge to defrost (2–3 days)','Tallow ready']:[]),...(m.id==='chicken'?['Buy a fresh chicken, not frozen','Brine ready for tonight']:[]),'Foil and butcher paper','Oil spray'],
+    tip:m.id==='brisket'?'Brisket only on a long weekend: cook Saturday, eat Sunday.':undefined})}
+  L(light,{k:'lt',dg:'chimney',title:'Light the chimney',min:30,amts:[[cl.n.toLowerCase(),coalKg+' kg']],list:['Wipe the inside of the firebox with oil','2–3 firestarters in the bottom of the metal pan','Stack kindling on top of them',`A full chimney of ${cl.n.toLowerCase()} over the stack`,'Light the firestarters. About 30 min until it\u2019s all lit','Open the firebox intake and the stack fully'],
+    tip:['Paint chipped on the firebox? Wipe the bare steel outside with a little canola oil.','Skip lighter fluid: you will taste it.',...(early?['Early cold start: a lot of fuel fights off the cold and gets it to temp quickly.']:[])]});
+  L(on-K.pre*M,{k:'ph',dg:rf?'pitRF':'pitTR',title:'Build the fire & preheat',min:K.pre,tool:'wind',amts:[['target',S.temp+'°C'],['splits','2']],list:['Pit leaning toward the drain hole: fat puddles toward the firebox','Firebox angled so the wind enters it diagonally, never the cook chamber first','Tip the coals into the charcoal basket',`Lay 2 ${wd.n.toLowerCase()} splits on top`,`Bring the grate to ${S.temp}°C`,'Hold steady 15 min before the meat goes on'],
+    tip:[rf?'Reverse flow: stack on the firebox end, all 4 baffles in.':'Traditional: stack on the far end, baffles out.','The stack stays wide open the whole cook. Steer with the firebox intake only.','Wind hitting the cook chamber first sucks the heat out of the firebox, and the pit never climbs.']});
+  L(on,{k:'on',dg:'meaton',title:'Meat on',list:[ribs?'Bone-side down, a gap between racks':m.bird?'Skin-side up':m.id==='brisket'?'Fat-side up, point toward the firebox: the thick end protects the meat':'Fat-side up','Straight from the fridge',...(ribs?[]:[`Leave-in probe into the thickest part${m.id==='brisket'?' of the flat':', off the bone'}`]),'Lid shut'],
+    tip:[rf?'The last few cm at each end run off-temp: keep the meat in the even middle zone and check both grate probes.':'Thick end toward the firebox, then turn it end-for-end later.','Slide out the bottom shelf to load the meat. Leave the top shelf in.',m.id==='brisket'?'Heaviest smoke at the start while the meat is cold. Clean blue smoke from mid-cook.':'Cold meat takes on more smoke early.']});
   add(on+iv*M,{k:'fd',dg:'split',title:'Keep the fire fed',min:iv,tool:'fire',amts:[['splits',`~${splits}`],['every',iv+' min']],body:`One seasoned split about every ${iv} min, or when the temperature starts to dip. Aim for thin, almost invisible blue smoke.`,
-    tip:['Warm the next split on the firebox lid so it catches instantly.','Thick white smoke means a starved fire: open the intake or split smaller.','Shake the charcoal basket every couple of hours so ash doesn\u2019t choke the coals.']});
+    tip:['Warm the next split on the firebox lid so it catches instantly.','Thick white smoke means a starved fire: open the intake or split smaller.','Shake the charcoal basket every couple of hours and brush the ash out underneath to keep the air flowing.',...(m.id==='brisket'?['Hold 120°C (250°F) steady. The stall still comes (it\u2019s evaporation), so don\u2019t chase it with heat.','Fire needs a quick lift? Toss a small piece of the trimmed fat on the coals. Watch for flare-ups.']:[])]});
+  if(m.id==='brisket')L(on+mid*.45*H,{k:'rn',dg:'split',title:'Render the fat & warm the tallow',list:['Bump the pit to 135°C (275°F) to render the fat','Rendered when a finger pushes easily through the fat layer','Melt 2 spoons of tallow in a foil tray on the grate (meat around 65°C / 150°F)','Bark going dark: you want it almost black'],tip:'Black is the goal, not burnt: it should still be dry and crunchy.'});
+  if(two)L(on+(mid-.6)*H,{k:'cr',dg:'split',title:'Crank it to 175°C',amts:[['pit',`175°C · 350°F`]],list:['Breast around 63°C (145°F), or about 2 hours in','Intake open, more splits: pit to 175°C (350°F)','Cook hot until the thigh reads 80°C (175°F)'],tip:'The hot finish crisps the skin.'});
+  if(m.flip)L(on+mid*.5*H,{k:'fl',dg:'meaton',title:'Flip the lamb',list:['Turn it upside down, halfway through','Quick: lid shut again'],tip:'Don\u2019t skip it: it cooks unevenly otherwise.'});
   if(m.spritz&&K.spritz!=='none')add(on+(ribs?1.5:2)*H,{k:'sp',dg:'spritz',title:'Start spritzing',min:60,body:`Once the bark has set, mist the dry spots with ${SPR.find(s=>s.id===K.spritz).n.toLowerCase()} every 45–60 min until you wrap.`,tip:'Every lid lift costs about 10 minutes. Be quick.'});
-  if(S.wrap!=='none')add(on+mid*m.wrapF*H,{k:'wr',dg:'wrap',tool:'wrap',title:{paper:'Wrap in butcher paper',foil:'Wrap in foil',boat:'Into a foil boat'}[S.wrap],body:`Wrap at ${m.wrapAt}. ${{paper:'Two overlapping sheets, a light spritz, fold it tight like a parcel, seam-side down.',foil:`Two layers of heavy-duty foil, tight, with a splash of liquid${m.rub==='pork'?' (pork: butter, brown sugar, honey)':''}.`,boat:'Foil tray under the meat, top bark left open.'}[S.wrap]}`,tip:'The stall is evaporative cooling: wrapping pushes straight through it.'});
+  if(S.wrap!=='none'&&m.wrapList)L(on+mid*m.wrapF*H,{k:'wr',dg:'wrap',tool:'wrap',title:{paper:'Wrap in butcher paper',foil:'Wrap in foil',boat:'Into a foil boat'}[S.wrap],list:['Wrap at '+m.wrapAt,...m.wrapList],tip:[...m.wrapTip,'The stall is evaporative cooling: wrapping pushes straight through it.']});
+  else if(S.wrap!=='none')add(on+mid*m.wrapF*H,{k:'wr',dg:'wrap',tool:'wrap',title:{paper:'Wrap in butcher paper',foil:'Wrap in foil',boat:'Into a foil boat'}[S.wrap],body:`Wrap at ${m.wrapAt}. ${{paper:'Two overlapping sheets, a light spritz, fold it tight like a parcel, seam-side down.',foil:`Two layers of heavy-duty foil, tight, with a splash of liquid${m.rub==='pork'?' (pork: butter, brown sugar, honey)':''}.`,boat:'Foil tray under the meat, top bark left open.'}[S.wrap]}`,tip:'The stall is evaporative cooling: wrapping pushes straight through it.'});
   if(m.glaze)add(on+(mid-1)*H,{k:'gl',dg:'glaze',title:'Unwrap & sauce',min:60,body:'Unwrap, brush on a thin layer of sauce and give them the last hour unwrapped so the glaze sets.',tip:'A second thin coat after 30 min. Thin coats set; thick ones slide.'});
-  add(on+lo*H,{k:'pb',dg:'probe',tool:'probe',title:ribs?'Start checking':'Start probing',amts:[['pull at',m.pS]],body:`${m.pull}. Expected done ${fT(new Date(on+lo*H))}–${fT(new Date(on+hi*H))}.`,tip:m.exact?'Check every 10–15 min from here: it moves fast at the end.':'Feel beats the number: probe a few spots.'});
-  add(restT,{k:'rs',dg:'rest',title:'Pull & rest',min:Math.round(S.rest*60),body:S.rest>=1.5?`Keep it wrapped${S.wrap==='none'?' (wrap it now)':''} and hold it ${K.hold==='oven'?'in the oven at 65–70°C':'in a towel-lined chilly bin'}. Finished early? It just holds longer.`:`Rest it loosely tented with foil.${m.exact?' It climbs a few degrees.':''}`,tip:'Resting lets the juices settle back in. Above 60°C it stays safe.'});
+  add(on+lo*H,{k:'pb',dg:'probe',tool:'probe',title:ribs?'Start checking':'Start probing',amts:[['pull at',m.pS]],body:`${m.pull}. Expected done ${fT(new Date(on+lo*H))}–${fT(new Date(on+hi*H))}.`,tip:[...(m.probeTip?[m.probeTip]:[]),m.exact?'Check every 10–15 min from here: it moves fast at the end.':'Feel beats the number: probe a few spots.']});
+  add(restT,{k:'rs',dg:'rest',title:'Pull & rest',min:Math.round(S.rest*60),body:m.restNote&&S.rest>=1.5?m.restNote:S.rest>=1.5?`Keep it wrapped${S.wrap==='none'?' (wrap it now)':''} and hold it ${K.hold==='oven'?'in the oven at 65–70°C':'in a towel-lined chilly bin'}. Finished early? It just holds longer.`:`Rest it loosely tented with foil.${m.exact?' It climbs a few degrees.':''}`,tip:['Resting lets the juices settle back in. Above 60°C it stays safe.',...(m.restTip?[m.restTip]:[])]});
+  if(S.sides.includes('corn'))L(B-60*M,{k:'cn',dg:'corn',title:'Corn on',min:40,list:['Optional: soak the cobs in sugar water first','Split the husk down one side','Salt and pepper into the split, then pack it with butter','Grill until the husks are charred'],tip:S.rest>=1.5?'The meat is resting: fire the pit back up hot for the corn.':'Top shelf, hottest spot, while the meat rests.'});
+  L(restT+2*H,{k:'cl',dg:'clean',title:'Clean the pit',list:['Brush the ash out of the firebox, charcoal basket and grate, plus the top, sides and door','Wire-brush the main grates, top and bottom','Pull the foil off the baffles if it\u2019s filthy','Slide the baffles out and wipe the fat out through the drain hole','Everything back in, then spray both chambers inside with oil'],tip:'Do it while the pit is still a little warm: the grease wipes off easier.'});
   add(sliceT,{k:'sl',dg:'slice',title:'Slice & serve',body:m.slice});
   ev.sort((a,b)=>a.t-b.t);
 
   /* ---------- render ---------- */
   $('kgV').textContent=S.kg.toFixed(1)+' kg';$('racks').textContent=S.racks;$('restV').textContent=dur(S.rest*60);
   $('startT').textContent=fT(lt);$('startD').textContent=fD(lt);
-  const st0=ev[0].t;$('startHint').textContent=`🔥 Light the fire ${fD(lt)} · ${fT(lt)}${ev[0].k==='sn'&&!ribs?` · prep ${fD(st0)} ${fT(st0)}`:''}`;$('startHint').classList.toggle('late',st0<new Date());
+  const e0=ev.find(x=>x.k!=='gr'),st0=e0.t;$('startHint').textContent=`🔥 Light the fire ${fD(lt)} · ${fT(lt)}${e0.k==='sn'&&!ribs?` · prep ${fD(st0)} ${fT(st0)}`:''}`;$('startHint').classList.toggle('late',st0<new Date());
   $('badge').textContent=`${FLOW[K.flow].n} · ${S.temp}°C (${tp.F}°F)`;
   const shown=Math.min(splits,20);
   $('lgs').innerHTML=Array.from({length:shown},(_,i)=>`<span class="lg" style="animation-delay:${i*30}ms"></span>`).join('')+`<span class="more">${splits>shown?'+'+(splits-shown)+' · ':''}~${splits} splits</span>`;
   const row=(n,v,d)=>`<tr><td><span class="n">${esc(n)}</span>${d?`<span class="d">${esc(d)}</span>`:''}</td><td class="g">${esc(v)}</td></tr>`;
   $('ing').innerHTML=`<tr><th colspan="2">Timeline</th></tr>`+row('Meat on',fT(new Date(on)),fD(new Date(on)))+row('Cook time',`${hr(lo)}–${hr(hi)}`,'planned on the slow end')+row('Pull at',m.pS,m.pD)+row('Rest / hold',dur(S.rest*60),'')+
    `<tr><th colspan="2">Rub · ${ribs?S.racks+' rack'+(S.racks>1?'s':'')+' (~'+kgE.toFixed(1)+' kg)':S.kg.toFixed(1)+' kg'}</th></tr>`+rub.map(r=>row(r[0],g(r[1])+' g',r[2])).join('')+
-   `<tr><th colspan="2">Fire</th></tr>`+row('Starter charcoal',cl.kg+' kg',`${cl.n.toLowerCase()}, ${cl.d}`)+row(`${wd.n} splits`,`~${splits}`,`one every ~${iv} min · ~${Math.round(splits*.6)} kg`);
+   `<tr><th colspan="2">Fire</th></tr>`+row('Starter charcoal',coalKg+' kg',`${cl.n.toLowerCase()}, ${cl.d}`)+row(`${wd.n} splits`,`~${splits}`,`one every ~${iv} min · ~${Math.round(splits*.6)} kg`);
   $('totL').textContent=`Eat ${fD(new Date(B))} · ${fT(new Date(B))}`;$('tot').textContent=`feeds ~${feeds}`;
   $('warns').innerHTML=w.map(x=>`<li>${esc(x)}</li>`).join('')+(st0<new Date()?'<li>The first step is already in the past. Pick a later eating time.</li>':'');
   EV=ev;cur=Math.min(cur,ev.length-1);deck(0);
   $('ovenTips').innerHTML=`<h3>Longhorn quick reference</h3><ul>${[rf?'Reverse flow: heat runs under the baffles to the far end and rolls back over the meat to the stack on the firebox end.':'Traditional: firebox heat crosses the meat to the far stack. Hot near the firebox: good for searing.','Stack always wide open. Steer with the intake and the size of the fire.','Trust the grate probes over the lid thermometer.','Gaskets hold heat between splits: smaller splits, more often.','Upper rack for overflow: ribs, sides, a second cook.','Seasoned hardwood only. Never pine, macrocarpa or treated timber.'].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${ev.some(x=>x.tip)?`<h3>Step tips</h3><ul>${ev.filter(x=>x.tip).flatMap(x=>[].concat(x.tip).map(t=>`<li><b>${esc(x.title)}:</b> ${esc(t)}</li>`)).join('')}</ul>`:''}`;
   $('nMeat').textContent=m.n.toLowerCase();$('noteMeat').value=NOTES[m.id]||'';$('notePit').value=NOTES.pit||'';
   $('mkSum').textContent=`${ribs?S.racks+' × ':S.kg.toFixed(1)+' kg '}${m.n} · ${S.temp}°C · ${FLOW[K.flow].n}`;
-  lastText=`ANTOUN'S SMOKEHOUSE: ${$('mkSum').textContent}\n${WRAP[S.wrap].n} · ${wd.n} · cook ${hr(lo)}–${hr(hi)} · pull at ${m.pS} · rest ${dur(S.rest*60)} · feeds ~${feeds}\n\nRUB:\n`+rub.map(r=>`- ${r[0]}: ${g(r[1])} g`).join('\n')+`\n\nFIRE: ${cl.kg} kg ${cl.n.toLowerCase()}, ~${splits} splits (one every ~${iv} min)\n\nSTEPS:\n`+ev.map((e,i)=>`${i+1}. ${fD(e.t)} ${fT(e.t)} — ${e.title}\n   ${e.body}`).join('\n')+(NOTES[m.id]?`\n\nMY RULES (${m.n}):\n${NOTES[m.id]}`:'')+(NOTES.pit?`\n\nMY LONGHORN RULES:\n${NOTES.pit}`:'');
-  save();nowPanel();
+  lastText=`ANTOUN'S SMOKEHOUSE: ${$('mkSum').textContent}\n${WRAP[S.wrap].n} · ${wd.n} · cook ${hr(lo)}–${hr(hi)} · pull at ${m.pS} · rest ${dur(S.rest*60)} · feeds ~${feeds}\n\nRUB:\n`+rub.map(r=>`- ${r[0]}: ${g(r[1])} g`).join('\n')+`\n\nFIRE: ${coalKg} kg ${cl.n.toLowerCase()}, ~${splits} splits (one every ~${iv} min)\n\nSTEPS:\n`+ev.map((e,i)=>`${i+1}. ${fD(e.t)} ${fT(e.t)} — ${e.title}\n   ${e.body}`).join('\n')+(NOTES[m.id]?`\n\nMY RULES (${m.n}):\n${NOTES[m.id]}`:'')+(NOTES.pit?`\n\nMY LONGHORN RULES:\n${NOTES.pit}`:'');
+  save();nowPanel();windPaint();
 }
 
 function card(e,i){const dn=isDone(e.k);return `<article class="sc${e.pre?' pre':''}${dn?' done':''}"><div class="dgw">${DG[e.dg]}</div><div class="scc"><div class="scb">
@@ -544,8 +583,9 @@ function card(e,i){const dn=isDone(e.k);return `<article class="sc${e.pre?' pre'
     <h3>${esc(e.title)}</h3>${e.tip?`<div class="tipbox" hidden>${[].concat(e.tip).map(t=>`<div>💡 ${esc(t)}</div>`).join('')}</div>`:''}${e.list?`<ul class="ck">${e.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p>${esc(e.body)}</p>`}
     ${e.amts.length?`<div class="amts">${e.amts.map(a=>`<span><b>${esc(a[1])}</b>${esc(a[0])}</span>`).join('')}</div>`:''}
     ${e.tool==='fire'?`<div class="tool"><label>Grate now <input type="number" id="tFire" inputmode="numeric" placeholder="${C.S.temp}"> °C</label><output id="oFire"></output></div>`:''}
-    ${e.tool==='wrap'?`<div class="tool"><label>Internal now <input type="number" id="tWrap" inputmode="numeric" placeholder="70"> °C</label><output id="oWrap"></output></div>`:''}
-    ${e.tool==='probe'?`<div class="tool"><label>${C.m.bird?'Breast':'Internal'} now <input type="number" id="tProbe" inputmode="numeric" placeholder="${C.m.pullT}"> °C</label><output id="oProbe"></output></div>`:''}
+    ${e.tool==='wrap'?`<div class="tool"><label>Internal now <input type="number" id="tWrap" inputmode="numeric" placeholder="${C.m.wrapT||70}"> °C</label><output id="oWrap"></output></div>`:''}
+    ${e.tool==='wind'?'<div class="tool wnd" data-wind hidden></div>':''}
+    ${e.tool==='probe'?`<div class="tool"><label>${C.m.probeAt||(C.m.bird?'Breast':'Internal')} now <input type="number" id="tProbe" inputmode="numeric" placeholder="${C.m.pullT}"> °C</label><output id="oProbe"></output></div>`:''}
     </div><div class="sca">
     ${e.min?`<div class="tmr"><button type="button" class="btn" data-tm="${e.k}" data-min="${e.min}">Start ${dur(e.min)} timer</button><span data-tk="${e.k}"></span></div>`:''}
     <div class="acts">${e.tip?`<button type="button" class="btn ghost tipb" data-tipb aria-label="Show tip" aria-expanded="false">💡</button>`:''}<button type="button" class="btn ${dn?'dn':'ghost'}" data-done="${e.k}">${dn?'✓ Done':'Mark done ✓'}</button></div></div>
@@ -560,14 +600,40 @@ function deck(dir){setTimeout(()=>{nowPanel();fitCard()},0);
   const c=$('deck').firstElementChild;if(dir)c.classList.add(dir>0?'fn':'fp');
   $('prev').disabled=cur===0;$('next').disabled=cur===EV.length-1;
   $('all').innerHTML=EV.map((x,i)=>`<button type="button" class="ov${i===cur?' cur':''}${isDone(x.k)?' dn':''}" data-go="${i}"><b>${isDone(x.k)?'✓':i+1}</b><span>${esc(x.title)}<small>${fD(x.t)} · ${fT(x.t)}</small></span><em data-tk2="${x.k}"></em></button>`).join('');
-  tools();paintTimers();fitCard();
+  tools();paintTimers();windPaint();fitCard();
 }
 const go=i=>{if(i<0||i>=EV.length||i===cur)return;const d=i>cur?1:-1;cur=i;deck(d)};
 function tools(){
   const f=$('tFire');if(f){const d=f.value===''?null:Number(f.value)-C.S.temp;$('oFire').textContent=d===null?'':d<-15?'Too cold: intake fully open and a split on now.':d<-5?'A bit low: add a split, open the intake a touch.':d<=10?'In the zone. Leave it alone.':'Running hot: close the intake partway and let it burn down. Stack stays open.'}
-  const w=$('tWrap');if(w){const t=w.value===''?null:Number(w.value);$('oWrap').textContent=t===null?'':t<64?'Not yet. The stall starts around 65–74°C.':t<=75?'Stall zone. If the bark doesn\u2019t smear when scratched, wrap now.':'Past the stall. Wrap now for juiciness, or ride it out for bark.'}
-  const p=$('tProbe');if(p){const t=p.value===''?null:Number(p.value),m=C.m,T=m.pullT;$('oProbe').textContent=t===null?'':m.exact?(t>=T?`Pull it now.${m.bird?' Thigh should read 80°C+.':''}`:t>=T-3?'Almost: check again in 5 min.':'Keep going.'):(t<T-8?'Keep going.':t<T-2?'Close: start probing a few spots.':'Probe it. Like warm butter everywhere? Pull it.')}
+  const w=$('tWrap');if(w){const t=w.value===''?null:Number(w.value),WT=C.m.wrapT;$('oWrap').textContent=t===null?'':WT?(t<WT-11?'Not yet. Let the bark get darker.':t<WT-2?'Close. Wrap when the bark is almost black and a finger pushes through the fat.':'Wrap now.'):t<64?'Not yet. The stall starts around 65–74°C.':t<=75?'Stall zone. If the bark doesn\u2019t smear when scratched, wrap now.':'Past the stall. Wrap now for juiciness, or ride it out for bark.'}
+  const p=$('tProbe');if(p){const t=p.value===''?null:Number(p.value),m=C.m,T=m.pullT;$('oProbe').textContent=t===null?'':m.exact?(t>=T?`Pull it now.${m.bird?(m.probeAt?' Breast should read 72°C+.':' Thigh should read 80°C+.'):''}`:t>=T-3?'Almost: check again in 5 min.':'Keep going.'):(t<T-8?'Keep going.':t<T-2?'Close: start probing a few spots.':'Probe it. Like warm butter everywhere? Pull it.')}
 }
+
+/* ---------- wind: live forecast for Christchurch (Open-Meteo, no key) ---------- */
+const LOC={lat:-43.53,lon:172.64,n:'Christchurch'};
+let WXD=null,wxAt=0,wxBusy=false;
+const CMP=['N','NE','E','SE','S','SW','W','NW'],cmp=d=>CMP[Math.round((((d%360)+360)%360)/45)%8];
+function wxGet(){if(wxBusy||Date.now()-wxAt<30*6e4)return;wxBusy=true;
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LOC.lat}&longitude=${LOC.lon}&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&timeformat=unixtime&forecast_days=16&wind_speed_unit=kmh`)
+   .then(r=>r.ok?r.json():Promise.reject()).then(j=>{WXD=j;wxAt=Date.now();windPaint()}).catch(()=>{wxAt=Date.now()-25*6e4}).finally(()=>{wxBusy=false})}
+function windAt(t){if(!WXD)return null;const h=WXD.hourly,c=WXD.current;
+  if(t-Date.now()<45*6e4&&c)return {s:c.wind_speed_10m,d:c.wind_direction_10m,g:c.wind_gusts_10m,now:1};
+  if(!h||!h.time||!h.time.length)return null;const ts=t/1000;if(ts<h.time[0]-3600||ts>h.time[h.time.length-1]+3600)return null;
+  let i=0,b=1e12;h.time.forEach((x,j)=>{const d=Math.abs(x-ts);if(d<b){b=d;i=j}});
+  return {s:h.wind_speed_10m[i],d:h.wind_direction_10m[i],g:h.wind_gusts_10m[i]}}
+function windSvg(D,F){const pt=(b,r)=>[60+r*Math.sin(b*Math.PI/180),60-r*Math.cos(b*Math.PI/180)].map(v=>v.toFixed(1));
+  const [ax,ay]=pt(D,54),[bx,by]=pt(D,36),[hx,hy]=pt(D,30),[l1x,l1y]=pt(D-14,40),[l2x,l2y]=pt(D+14,40);
+  return `<svg class="dg" viewBox="0 0 120 120" role="img" aria-label="Wind from ${cmp(D)}, firebox end pointing ${cmp(F)}"><circle cx="60" cy="60" r="56" class="ring"/>
+  ${['N','E','S','W'].map((n,i)=>{const [x,y]=pt(i*90,47);return `<text x="${x}" y="${(+y+3.5).toFixed(1)}" text-anchor="middle">${n}</text>`}).join('')}
+  <g transform="rotate(${(F-90).toFixed(1)} 60 60)"><rect x="30" y="50" width="44" height="20" rx="9" class="m"/><rect x="30" y="50" width="44" height="20" rx="9" class="o"/>
+  <rect x="74" y="52" width="16" height="16" rx="2" class="k"/><rect x="74" y="52" width="16" height="16" rx="2" class="o"/><rect x="34" y="40" width="6" height="10" class="m"/><path class="e" d="M79 66c-3-4 1-7 2-11 3 3 6 5 5 11z"/></g>
+  <path class="wa" d="M${ax} ${ay}L${bx} ${by}"/><path class="wh" d="M${hx} ${hy}L${l1x} ${l1y}L${l2x} ${l2y}z"/></svg>`}
+function windPaint(){const els=document.querySelectorAll('[data-wind]');if(!els.length)return;wxGet();
+  const t=C.windT,w=t?windAt(t):null;
+  for(const el of els){if(!w){el.hidden=true;continue}el.hidden=false;
+    const F=(w.d-45+360)%360,gust=w.g>=40,calm=w.s<6;
+    el.innerHTML=windSvg(w.d,F)+`<div><b>💨 ${w.now?'Wind now':'Wind at preheat'}: from ${cmp(w.d)} · ${Math.round(w.s)} km/h</b><span>Gusts ${Math.round(w.g)} km/h · ${LOC.n}</span><span>${calm?'Light wind: any direction works.':`Point the firebox end <b style="display:inline">${cmp(F)}</b>`}</span>${gust?'<span class="gust">⚠️ Gusty: don’t smoke in this if you can avoid it.</span>':''}</div>`}}
+setInterval(windPaint,10*6e4);
 
 /* ---------- timers ---------- */
 const TM={};let ac=null;try{Object.assign(TM,JSON.parse(localStorage.getItem('smTimers')||'{}'))}catch(e){}
@@ -616,6 +682,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset.k)return;c
   K.setup=true;kitchen();planWoods();calc()});
 const num=['temp','kg','rest'];
 document.addEventListener('change',e=>{const t=e.target,k=t.name||t.id;if(t.dataset.k||!(k in S)||k==='racks')return;
+  if(k==='sides'){const set=new Set(S.sides);t.checked?set.add(t.value):set.delete(t.value);S.sides=SIDES.map(o=>o.id).filter(id=>set.has(id));calc();return}
   S[k]=num.includes(k)?Number(t.value):t.value;
   if(k==='meat'){const m=meat();S.temp=m.t;S.wrap=m.wrap;S.rest=m.rest[2];if(m.k==='w')S.kg=m.def;cur=0;meatUI()}
   calc()});
@@ -665,13 +732,13 @@ $('logSave').addEventListener('click',()=>{if(!star){$('logSave').textContent='P
   LOG.unshift({date:fD(new Date(S.eat)),sum:$('mkSum').textContent,stars:star,note:$('logNote').value.trim(),S:{...S}});LOG=LOG.slice(0,30);
   try{localStorage.setItem('smLog',JSON.stringify(LOG))}catch(e){}star=0;$('logNote').value='';stars();logList();$('logSave').textContent='Saved ✓';setTimeout(()=>$('logSave').textContent='Save to cook log',1800)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-reuse]');if(!b)return;const x=LOG[Number(b.dataset.reuse)].S;
-  S={...DEF,...x,eat:local(later),wx:autoWx};cur=0;chips('meat',MEAT);chips('wx',opts(WX));chips('wind',opts(WIND));planWoods();meatUI();calc();view('plan',true)});
+  S={...DEF,...x,eat:local(later),wx:autoWx};cur=0;if(!Array.isArray(S.sides))S.sides=[];chips('meat',MEAT);chips('wx',opts(WX));chips('wind',opts(WIND));sideChips();planWoods();meatUI();calc();view('plan',true)});
 let rArm=null;$('resetDone').addEventListener('click',()=>{const b=$('resetDone');
   if(!rArm){b.textContent='Reset?';rArm=setTimeout(()=>{rArm=null;b.textContent='↺'},3000);return}
   clearTimeout(rArm);rArm=null;b.textContent='↺';DN={key:'',ks:[]};try{localStorage.setItem('smDone',JSON.stringify(DN))}catch(e){}
   cur=0;deck(0);nowSig='';nowPanel()});
 /* ---------- Calendar export: the night-before prep and lighting the fire ---------- */
-const CAL=['sn','lt'];
+const CAL=['gr','sn','lt'];
 function ics(){
   const z=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
   const tx=v=>String(v).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
@@ -699,8 +766,14 @@ window.__ics=ics;
 /* ---------- What's new splash ----------
    RELEASE CHECKLIST: bump APP_VERSION here (1.0 → 1.1 …) AND VERSION in sw.js to 'v' + the same value,
    then add an entry at the TOP of RELEASES. Keep notes short: [emoji, one line]. */
-const APP_VERSION='1.1';
+const APP_VERSION='1.2';
 const RELEASES=[
+ {v:'1.2',date:'30 Nov 2026',title:'Sherif\u2019s own rules',notes:[
+  ['🥩','Your brisket, chicken and lamb temps, rubs and tricks'],
+  ['📋','Get ready checklist days ahead, plus a clean-down after'],
+  ['💨','Live wind card: which way to point the firebox'],
+  ['🌽','Sides: corn in the husk with butter'],
+  ['🔥','Your chimney fire-starting method']]},
  {v:'1.1',date:'30 Nov 2026',title:'Cleaner dark mode',notes:[
   ['🌑','Dark mode is now neutral charcoal, no brown tinge']]},
  {v:'1.0',date:'30 Nov 2026',title:'Fire it up',notes:[
