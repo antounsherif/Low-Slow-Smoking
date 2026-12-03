@@ -16,7 +16,9 @@ Owner: Sherif. Pushing to `main` publishes it. Sister app: `antounsherif/pizza-d
 - Work on `main` only.
 
 ## Structure
-- Four tabs (internal view ids kept from the pizza app): My Pit (`kitchen`, K, `smPit`: flow mode, charcoal, woods kept, spritz, hold, fire-up time), Cook Plan (`plan`, S, `smPlan`), Cook Day (`bake`, ticks `smDone`, timers `smTimers`), Tips & Log (`journal`: quick reference, My rules `smNotes`, cook log `smLog`).
+- Four tabs (internal view ids kept from the pizza app; Sherif chose 4 tabs, no separate Recipes tab): My Pit (`kitchen`, K, `smPit`: flow mode, charcoal, woods kept, spritz, hold, fire-up time), Cook Plan (`plan`, S, `smPlan`; `S.items` = up to 4 meats `{id,kg,racks,wrap,rest,sty}`, one shared pit temp), Cook Day (`bake`, ticks `smDone`, timers `smTimers`), Tips & Log (`journal`: quick reference, My rules `smNotes`, cook log `smLog`).
+- Styles: `STY` (Sherif's way = `mine`, using the meat's own `prep`/`rub`, plus authentic regional styles with rub % of weight, marinade/sauce per kg, bark, wood, serve). Each meat lists its styles in `st`. Tips & Log has a Recipes section built from `STY`.
+- Mixed cooks: every meat finishes for the same eating time. With poultry plus low-and-slow meat, the low meats are pulled first, the pit is cranked to 160°C (`ck` step) and the birds go on last. In multi-meat cooks, step keys get a `-<meatId>` suffix.
 - Cook time model: hours per kg (or per rack for ribs) at 120°C grate, × 60/(T−60) for other pit temps, × wrap factor, × weather/wind factor; ±15% range, schedule planned on the slow end (extra time becomes hold).
 - Add to Calendar exports the night-before prep (`sn`) and Light the chimney (`lt`).
 - App shell: `html` never scrolls, `body` is the scroller. Scroll with `document.body.scrollTo`.

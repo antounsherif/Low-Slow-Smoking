@@ -1,5 +1,5 @@
 // Antoun's Smokehouse service worker. Bump VERSION on every release.
-const VERSION = 'v1.5';
+const VERSION = 'v1.6';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './img/lamb-rub.jpg'];
 
 self.addEventListener('install', e => {
