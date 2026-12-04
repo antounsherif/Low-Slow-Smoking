@@ -241,6 +241,13 @@ header.band::after{height:4px}
 .now{cursor:pointer}
 .allbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 @media(max-width:900px){.mk{display:none}}
+#eat{border:2px solid var(--tom);background:color-mix(in srgb,var(--tom) 16%,var(--bg));font-weight:700;font-size:18px;min-height:52px;-webkit-appearance:none;appearance:none;text-align:left;display:flex;align-items:center;box-shadow:0 6px 18px -10px var(--tom)}
+#eat::-webkit-date-and-time-value{text-align:left}
+#eat::-webkit-calendar-picker-indicator{filter:invert(36%) sepia(80%) saturate(2000%) hue-rotate(5deg);opacity:1;cursor:pointer}
+.hero{margin:-6px -8px 20px;padding:14px 14px 12px;border-radius:16px;border:2px solid var(--tom);background:linear-gradient(160deg,color-mix(in srgb,var(--tom) 20%,var(--card)),color-mix(in srgb,var(--tom) 6%,var(--card)));box-shadow:0 10px 28px -14px var(--tom)}
+.hero fieldset{margin-bottom:12px}
+.hero #startHint{margin-top:4px}
+.splash .btn:focus,.splash .btn:focus-visible{outline:none}
 #startHint{color:var(--tom);font-weight:700;font-size:15px;margin-top:8px}#startHint.late{color:#e33}
 #vJournal .oven,#vJournal .log{max-width:960px;margin:0 auto 18px}
 /* ---- Bake Day step card: Mark done + timer always visible, long text scrolls inside the card ---- */
@@ -354,7 +361,10 @@ img.dg.ph{display:block;border-radius:8px;object-fit:cover;aspect-ratio:3/4}
 
 <main class="wrap view" id="vSetup">
   <form class="panel" id="f" onsubmit="return false">
-    <fieldset><label class="lab" for="eat">When do you want to eat?</label><input type="datetime-local" id="eat"><div id="startHint"></div></fieldset>
+    <div class="hero">
+      <fieldset><label class="lab" for="eat">🍽️ When do you want to eat?</label><input type="datetime-local" id="eat"></fieldset>
+      <div id="startHint"></div>
+    </div>
     <fieldset><legend>Cook <small>one or more</small></legend><div class="chips" id="meat"></div></fieldset>
     <fieldset><legend>Pit temp (grate)</legend><div class="chips" id="temp"></div></fieldset>
     <div id="items"></div>
@@ -924,8 +934,11 @@ window.__ics=ics;
 /* ---------- What's new splash ----------
    RELEASE CHECKLIST: bump APP_VERSION here (1.0 → 1.1 …) AND VERSION in sw.js to 'v' + the same value,
    then add an entry at the TOP of RELEASES. Keep notes short: [emoji, one line]. */
-const APP_VERSION='1.8';
+const APP_VERSION='1.9';
 const RELEASES=[
+ {v:'1.9',date:'4 Dec 2026',title:'Same look as the pizzeria',notes:[
+  ['🍽️','Eat time in a highlighted box at the top of Cook Plan'],
+  ['🔥','Cleaner Light it up button']]},
  {v:'1.8',date:'4 Dec 2026',title:'Straight to the fire',notes:[
   ['🔥','"Light it up" now sits at the top of What\'s new']]},
  {v:'1.7',date:'4 Dec 2026',title:'Brisket rub fixed',notes:[
