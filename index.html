@@ -232,7 +232,7 @@ header.band::after{height:4px}
 .splash .rel summary small{opacity:.6;font-size:12px;white-space:nowrap}
 .splash .rel ul{margin:0;padding:0 10px 10px}
 .splash .rel:not([open]){opacity:.85}
-.splash h2{margin-bottom:16px}
+.splash h2{margin-bottom:14px}.splash h2+.btn{margin:0 0 20px}.splash{place-items:start center}
 .splash .btn{background:#fff;color:#c4470f;font-size:17px;padding:14px 28px;border-radius:999px;box-shadow:0 12px 30px -12px #000a}
 @media(prefers-reduced-motion:no-preference){.splash{animation:spIn .35s ease-out}.splash li{animation:spLi .45s ease-out both}@keyframes spIn{from{opacity:0}}@keyframes spLi{from{opacity:0;transform:translateY(10px)}}}
 .verlink{display:block;margin:4px auto 0;text-align:center;color:var(--mute);font-size:13px;background:none;border:0;text-decoration:underline;cursor:pointer;min-height:44px}
@@ -924,8 +924,10 @@ window.__ics=ics;
 /* ---------- What's new splash ----------
    RELEASE CHECKLIST: bump APP_VERSION here (1.0 → 1.1 …) AND VERSION in sw.js to 'v' + the same value,
    then add an entry at the TOP of RELEASES. Keep notes short: [emoji, one line]. */
-const APP_VERSION='1.7';
+const APP_VERSION='1.8';
 const RELEASES=[
+ {v:'1.8',date:'4 Dec 2026',title:'Straight to the fire',notes:[
+  ['🔥','"Light it up" now sits at the top of What\'s new']]},
  {v:'1.7',date:'4 Dec 2026',title:'Brisket rub fixed',notes:[
   ['🥩',"Sherif's way brisket: mustard binder, salt & pepper 50/50, your rub"],
   ['🧄','No more garlic in it']]},
@@ -967,9 +969,8 @@ function splash(nOpen){
   nOpen=Math.max(1,Math.min(nOpen||1,RELEASES.length));const top=RELEASES[0];
   const notes=(x,d)=>`<ul>${x.notes.map((n,i)=>`<li style="animation-delay:${d+i*60}ms"><i>${n[0]}</i><span>${esc(n[1])}</span></li>`).join('')}</ul>`;
   const el=document.createElement('div');el.className='splash';el.setAttribute('role','dialog');el.setAttribute('aria-label',"What's new");
-  el.innerHTML=`<div class="sp">${document.querySelector('header .logo').outerHTML}<span class="ver">What's new · Version ${esc(top.v)}</span><h2>${esc(top.title)}</h2>
-    ${RELEASES.map((r,i)=>`<details class="rel"${i<nOpen?' open':''}><summary><b>Version ${esc(r.v)}</b><span>${esc(r.title)}</span><small>${esc(r.date)}</small></summary>${notes(r,120)}</details>`).join('')}
-    <button type="button" class="btn">Light it up 🔥</button></div>`;
+  el.innerHTML=`<div class="sp">${document.querySelector('header .logo').outerHTML}<span class="ver">What's new · Version ${esc(top.v)}</span><h2>${esc(top.title)}</h2><button type="button" class="btn">Light it up 🔥</button>
+    ${RELEASES.map((r,i)=>`<details class="rel"${i<nOpen?' open':''}><summary><b>Version ${esc(r.v)}</b><span>${esc(r.title)}</span><small>${esc(r.date)}</small></summary>${notes(r,120)}</details>`).join('')}</div>`;
   el.querySelector('.btn').addEventListener('click',()=>el.remove());document.body.appendChild(el);el.querySelector('.btn').focus({preventScroll:true});
 }
 $('verLink').textContent=`What's new · Version ${APP_VERSION}`;$('verLink').addEventListener('click',()=>splash(1));
