@@ -431,7 +431,7 @@ const SPR=[{id:'acv',n:'Cider vinegar + water'},{id:'juice',n:'Apple juice'},{id
 const HOLD={oven:{n:'Oven at 65–70°C'},bin:{n:'Chilly bin + towels'}};
 const WX={warm:{n:'☀️ Warm',t:24},mild:{n:'🌤️ Mild',t:15},cold:{n:'❄️ Cold',t:6}};
 const WIND={calm:{n:'Calm',f:1},breezy:{n:'Breezy',f:1.05},windy:{n:'Windy',f:1.12}};
-const RUB={spg:[['Kosher salt',1,'coarse'],['Black pepper',1,'coarse, 16 mesh'],['Garlic granules',.25,'']],
+const RUB={spg:[['Yellow mustard',1.2,'binder, thin layer'],['Kosher salt',1,'coarse, 50/50 with the pepper'],['Black pepper',1,'coarse, 16 mesh'],['Your favourite rub','—','on top']],
  pork:[['Kosher salt',.9,''],['Brown sugar',1.2,''],['Smoked paprika',.5,''],['Black pepper',.3,''],['Garlic granules',.2,'']],
  bird:[['Kosher salt',1.2,'the dry brine'],['Black pepper',.3,''],['Smoked paprika',.4,''],['Garlic granules',.3,'']],
  chk:[['Black pepper',.3,''],['Smoked paprika',.4,''],['Garlic granules',.3,''],['Dried herbs',.3,'thyme, rosemary, oregano'],['Kosher salt',.2,'light: it’s brined']],
@@ -601,7 +601,7 @@ function calc(){
     p.mid=p.two?(m.hpk*it.kg+.6)*wf:ribs?m.hrs*tf*(it.wrap==='none'?1.1:1)*wf:m.fixed?m.fixed*tf*wf:m.hpk*it.kg*tf*WRAP[it.wrap].f*wf;
     p.lo=p.mid*.85;p.hi=p.mid*1.15;p.rest=it.rest;p.restT=sliceT-p.rest*H;p.on=p.restT-p.hi*H;
     p.feeds=ribs?it.racks*m.per:Math.max(1,Math.floor(it.kg*m.yield/.22));
-    p.rub=(p.st.id==='mine'?RUB[m.rub]:p.st.rub||[]).map(([n,pc,d])=>[n,p.kgE*10*pc,d]);
+    p.rub=(p.st.id==='mine'?RUB[m.rub]:p.st.rub||[]).map(([n,pc,d])=>[n,typeof pc==='number'?p.kgE*10*pc:pc,d]);
     p.mar=p.st.mar?p.st.mar.it.map(([n,qq,un,d])=>[n,p.kgE*qq,un,d||'']):[];
     p.sauce=p.st.sauce?p.st.sauce.it.map(([n,qq,un])=>[n,p.kgE*qq,un]):[];
     p.pre=multi?m.sh+': ':'';p.key=k=>multi?k+'-'+m.id:k;
@@ -641,7 +641,7 @@ function calc(){
   const wrapT={paper:'Wrap in butcher paper',foil:'Wrap in foil',boat:'Into a foil boat'};
   let snFirst=Infinity;
   for(const p of P){const {m,st,ribs,it}=p,mine=st.id==='mine',onlyMar=st.mar&&!(st.rub||[]).length;
-    const amts=[...p.rub.map(r=>[r[0].toLowerCase(),g(r[1])+' g']),...p.mar.map(r=>[r[0].toLowerCase(),q(r[1],r[2])])];
+    const amts=[...p.rub.filter(r=>typeof r[1]==='number').map(r=>[r[0].toLowerCase(),(typeof r[1]==='number'?g(r[1])+' g':r[1])]),...p.mar.map(r=>[r[0].toLowerCase(),q(r[1],r[2])])];
     const tips=[...(mine?[].concat(m.ptip||'Season from about 30 cm up for an even coat.'):[]),...(st.bark?['Bark: '+st.bark]:[]),...(st.tip||[]),...(st.wood?['Wood: '+st.wood]:[])];
     const tag=mine?'':` · ${st.n}`;
     if(ribs){snFirst=Math.min(snFirst,p.on-90*M);L(p.on-90*M,{k:p.key('sn'),m,dg:'rub',title:p.pre+'Trim & season'+tag,amts,list:['Peel the membrane off the bone side',`Trim loose flaps${m.id==='beefribs'?' and the hard fat on top':''}`,st.binder||'Thin binder of mustard or oil','Rub all over; let it sweat in'],tip:['Grip the membrane with a paper towel: it peels off in one go.',...tips]})}
@@ -687,7 +687,7 @@ function calc(){
   $('lgs').innerHTML=Array.from({length:shown},(_,i)=>`<span class="lg" style="animation-delay:${i*30}ms"></span>`).join('')+`<span class="more">${splits>shown?'+'+(splits-shown)+' · ':''}~${splits} splits</span>`;
   const row=(n,v,d)=>`<tr><td><span class="n">${esc(n)}</span>${d?`<span class="d">${esc(d)}</span>`:''}</td><td class="g">${esc(v)}</td></tr>`,th=s=>`<tr><th colspan="2">${esc(s)}</th></tr>`;
   $('ing').innerHTML=th('Timeline')+(multi?P.map(p=>row(`${p.m.sh} on`,fT(new Date(p.on)),`${fD(new Date(p.on))} · ${hr(p.lo)}–${hr(p.hi)} · pull ${p.m.pS} · rest ${dur(p.rest*60)}`)).join(''):row('Meat on',fT(new Date(p0.on)),fD(new Date(p0.on)))+row('Cook time',`${hr(p0.lo)}–${hr(p0.hi)}`,'planned on the slow end')+row('Pull at',p0.m.pS,p0.m.pD)+row('Rest / hold',dur(p0.rest*60),''))+
-   P.map(p=>(p.rub.length?th(`${p.pre}${p.st.id==='mine'?'Rub':p.st.n+' rub'} · ${p.amt}`)+p.rub.map(r=>row(r[0],g(r[1])+' g',r[2])).join(''):'')+(p.mar.length?th(`${p.pre}${p.st.mar.n} · ${p.amt}`)+p.mar.map(r=>row(r[0],q(r[1],r[2]),r[3])).join(''):'')+(p.sauce.length?th(p.pre+p.st.sauce.n)+p.sauce.map(r=>row(r[0],q(r[1],r[2]),'')).join(''):'')).join('')+
+   P.map(p=>(p.rub.length?th(`${p.pre}${p.st.id==='mine'?'Rub':p.st.n+' rub'} · ${p.amt}`)+p.rub.map(r=>row(r[0],(typeof r[1]==='number'?g(r[1])+' g':r[1]),r[2])).join(''):'')+(p.mar.length?th(`${p.pre}${p.st.mar.n} · ${p.amt}`)+p.mar.map(r=>row(r[0],q(r[1],r[2]),r[3])).join(''):'')+(p.sauce.length?th(p.pre+p.st.sauce.n)+p.sauce.map(r=>row(r[0],q(r[1],r[2]),'')).join(''):'')).join('')+
    th('Fire')+row('Starter charcoal',coalKg+' kg',`${cl.n.toLowerCase()}, ${cl.d}`)+row(`${wd.n} splits`,`~${splits}`,`one every ~${iv} min${mix?`, every ~${ivH} min when hot`:''} · ~${Math.round(splits*.6)} kg`);
   $('totL').textContent=`Eat ${fD(new Date(B))} · ${fT(new Date(B))}`;$('tot').textContent=`feeds ~${feeds}`;
   $('warns').innerHTML=w.map(x=>`<li>${esc(x)}</li>`).join('')+(st0<new Date()?'<li>The first step is already in the past. Pick a later eating time.</li>':'');
@@ -695,7 +695,7 @@ function calc(){
   $('ovenTips').innerHTML=`<h3>Longhorn quick reference</h3><ul>${[rf?'Reverse flow: heat runs under the baffles to the far end and rolls back over the meat to the stack on the firebox end.':'Traditional: firebox heat crosses the meat to the far stack. Hot near the firebox: good for searing.','Stack always wide open. Steer with the intake and the size of the fire.','Trust the grate probes over the lid thermometer.','Gaskets hold heat between splits: smaller splits, more often.','Upper rack for overflow: ribs, sides, a second cook.','Seasoned hardwood only. Never pine, macrocarpa or treated timber.'].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${ev.some(x=>x.tip)?`<h3>Step tips</h3><ul>${ev.filter(x=>x.tip).flatMap(x=>[].concat(x.tip).map(t=>`<li><b>${esc(x.title)}:</b> ${esc(t)}</li>`)).join('')}</ul>`:''}`;
   $('noteItems').innerHTML=P.map(p=>`<h3><label for="nt-${p.m.id}">My rules: ${esc0(p.m.n.toLowerCase())}</label></h3><textarea id="nt-${p.m.id}" data-note="${p.m.id}" placeholder="What always works for this cut…">${esc0(NOTES[p.m.id]||'')}</textarea>`).join('');$('notePit').value=NOTES.pit||'';
   $('mkSum').textContent=u(`${P.map(p=>(p.ribs?p.it.racks+' × ':p.it.kg.toFixed(1)+' kg ')+(multi?p.m.sh:p.m.n)).join(' + ')} · ${PT(S.temp)} · ${FLOW[K.flow].n}`);
-  lastText=u(`ANTOUN'S SMOKEHOUSE: ${$('mkSum').textContent}\n${wd.n} · feeds ~${feeds}\n`+P.map(p=>`\n${p.m.n.toUpperCase()} (${p.st.n}, ${p.amt}): on ${fD(new Date(p.on))} ${fT(new Date(p.on))} · cook ${hr(p.lo)}–${hr(p.hi)} · ${WRAP[p.it.wrap].n} · pull at ${p.m.pS} · rest ${dur(p.rest*60)}`+(p.rub.length?'\n'+p.rub.map(r=>`- ${r[0]}: ${g(r[1])} g`).join('\n'):'')+(p.mar.length?`\n${p.st.mar.n}:\n`+p.mar.map(r=>`- ${r[0]}: ${q(r[1],r[2])}`).join('\n'):'')+(p.sauce.length?`\n${p.st.sauce.n}:\n`+p.sauce.map(r=>`- ${r[0]}: ${q(r[1],r[2])}`).join('\n'):'')).join('\n')+`\n\nFIRE: ${coalKg} kg ${cl.n.toLowerCase()}, ~${splits} splits (one every ~${iv} min)\n\nSTEPS:\n`+ev.map((e,i)=>`${i+1}. ${fD(e.t)} ${fT(e.t)} — ${e.title}\n   ${e.body}`).join('\n')+P.map(p=>NOTES[p.m.id]?`\n\nMY RULES (${p.m.n}):\n${NOTES[p.m.id]}`:'').join('')+(NOTES.pit?`\n\nMY LONGHORN RULES:\n${NOTES.pit}`:''));
+  lastText=u(`ANTOUN'S SMOKEHOUSE: ${$('mkSum').textContent}\n${wd.n} · feeds ~${feeds}\n`+P.map(p=>`\n${p.m.n.toUpperCase()} (${p.st.n}, ${p.amt}): on ${fD(new Date(p.on))} ${fT(new Date(p.on))} · cook ${hr(p.lo)}–${hr(p.hi)} · ${WRAP[p.it.wrap].n} · pull at ${p.m.pS} · rest ${dur(p.rest*60)}`+(p.rub.length?'\n'+p.rub.map(r=>`- ${r[0]}: ${typeof r[1]==="number"?g(r[1])+" g":"on top of the salt & pepper"}`).join('\n'):'')+(p.mar.length?`\n${p.st.mar.n}:\n`+p.mar.map(r=>`- ${r[0]}: ${q(r[1],r[2])}`).join('\n'):'')+(p.sauce.length?`\n${p.st.sauce.n}:\n`+p.sauce.map(r=>`- ${r[0]}: ${q(r[1],r[2])}`).join('\n'):'')).join('\n')+`\n\nFIRE: ${coalKg} kg ${cl.n.toLowerCase()}, ~${splits} splits (one every ~${iv} min)\n\nSTEPS:\n`+ev.map((e,i)=>`${i+1}. ${fD(e.t)} ${fT(e.t)} — ${e.title}\n   ${e.body}`).join('\n')+P.map(p=>NOTES[p.m.id]?`\n\nMY RULES (${p.m.n}):\n${NOTES[p.m.id]}`:'').join('')+(NOTES.pit?`\n\nMY LONGHORN RULES:\n${NOTES.pit}`:''));
   save();nowPanel();windPaint();
 }
 
@@ -924,8 +924,11 @@ window.__ics=ics;
 /* ---------- What's new splash ----------
    RELEASE CHECKLIST: bump APP_VERSION here (1.0 → 1.1 …) AND VERSION in sw.js to 'v' + the same value,
    then add an entry at the TOP of RELEASES. Keep notes short: [emoji, one line]. */
-const APP_VERSION='1.6';
+const APP_VERSION='1.7';
 const RELEASES=[
+ {v:'1.7',date:'4 Dec 2026',title:'Brisket rub fixed',notes:[
+  ['🥩',"Sherif's way brisket: mustard binder, salt & pepper 50/50, your rub"],
+  ['🧄','No more garlic in it']]},
  {v:'1.6',date:'3 Dec 2026',title:'Mixed cooks & real recipes',notes:[
   ['🥩','Cook several meats at once: they all finish together'],
   ['🔥','Mixed with chicken? The pit goes hot at the end for crisp skin'],
